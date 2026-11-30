@@ -2,6 +2,16 @@
   "repo": "jfigge/chiphippo",
   "releases": [
     {
+      "version": "1.5.8",
+      "date": "2026-11-30",
+      "commits": [
+        {
+          "hash": "a1305ee",
+          "summary": "Fixed net deletion from analyzer on board deletion"
+        }
+      ]
+    },
+    {
       "version": "1.5.7",
       "date": "2026-11-24",
       "commits": [
