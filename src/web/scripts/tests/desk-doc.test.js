@@ -2651,8 +2651,10 @@ test("nameNet: trims the name and rejects junk", () => {
 });
 
 test("normalizeDocument: drops a binding whose address does not parse", () => {
+  const board = new DeskDoc(null);
+  board.addBoard("pins-full", 0, 0);
   const doc = normalizeDocument({
-    ...emptyDocument(),
+    ...board.toJSON(),
     netNames: [
       { address: "bb1.a5", name: "VCC" },
       { address: "no-dot", name: "BAD" }, // unparseable → dropped
@@ -2661,6 +2663,50 @@ test("normalizeDocument: drops a binding whose address does not parse", () => {
     ],
   });
   assert.deepEqual(doc.netNames, [{ address: "bb1.a5", name: "VCC" }]);
+});
+
+test("normalizeDocument: drops a binding on a point that does not exist (issue #15)", () => {
+  const src = new DeskDoc(null);
+  src.addBoard("pins-full", 0, 0);
+  src.addPsu(80, 0);
+  const doc = normalizeDocument({
+    ...src.toJSON(),
+    netNames: [
+      { address: "bb1.a5", name: "LIVE" },
+      { address: "bb9.a5", name: "GONE" }, // no such board → dropped
+      { address: "bb1.z99", name: "NOHOLE" }, // not a hole of bb1 → dropped
+      { address: "psu1.+", name: "VCC" }, // a live brick terminal → kept
+      { address: "psu7.+", name: "OLD" }, // no such brick → dropped
+    ],
+  });
+  assert.deepEqual(doc.netNames, [
+    { address: "bb1.a5", name: "LIVE" },
+    { address: "psu1.+", name: "VCC" },
+  ]);
+});
+
+test("removeBoard takes the names bound to its holes, and only those (issue #15)", () => {
+  const doc = new DeskDoc(null);
+  doc.addBoard("pins-full", 0, 0); // bb1
+  doc.addBoard("pins-full", 0, 30); // bb2
+  doc.nameNet("bb1.a5", "test");
+  doc.nameNet("bb2.a5", "KEEP");
+  const before = doc.toJSON();
+  doc.removeBoard("bb1");
+  assert.deepEqual(doc.netNames, [{ address: "bb2.a5", name: "KEEP" }]);
+  // Undo restores a whole snapshot, and the name comes back with its board.
+  const restored = new DeskDoc(before);
+  assert.equal(restored.netNameAt("bb1.a5"), "test");
+});
+
+test("removing a brick takes the names bound to its terminals (issue #15)", () => {
+  const doc = new DeskDoc(null);
+  doc.addBoard("pins-full", 0, 0);
+  doc.addPsu(80, 0); // psu1
+  doc.nameNet("psu1.+", "VCC");
+  doc.nameNet("bb1.a5", "KEEP");
+  doc.removeComponent("psu1");
+  assert.deepEqual(doc.netNames, [{ address: "bb1.a5", name: "KEEP" }]);
 });
 
 // ── Annotations: labels & notes (Feature 120) ────────────────────────────────
@@ -2762,6 +2808,7 @@ test("removing an anchored part detaches the annotation, keeping its spot", () =
 
 test("addScopeChannel: fresh sc<n> ids, kind/ref, and dedupe check", () => {
   const doc = new DeskDoc(null);
+  doc.addBoard("pins-full", 0, 0); // bb1, so the net channel's point is real
   const a = doc.addScopeChannel("net", "bb1.f12", { color: "#0af" });
   const b = doc.addScopeChannel("bus", "bus1", { label: "ADDR" });
   assert.equal(a.id, "sc1");
@@ -2825,7 +2872,10 @@ test("removeScopeChannel + moveScopeChannel reorder", () => {
 });
 
 test("normalizeDocument: drops junk scope channels and advances the counter", () => {
+  const board = new DeskDoc(null);
+  board.addBoard("pins-full", 0, 0);
   const doc = normalizeDocument({
+    ...board.toJSON(),
     scopeChannels: [
       { id: "sc2", kind: "net", ref: "bb1.f12", color: "#0af" },
       { id: "sc3", kind: "bus", ref: "bus1" },
@@ -2840,6 +2890,66 @@ test("normalizeDocument: drops junk scope channels and advances the counter", ()
     ["sc2", "sc3"],
   );
   assert.equal(doc.nextScopeChannelId, 4); // past sc3
+});
+
+test("normalizeDocument: drops a net channel or ground lead on a point that does not exist", () => {
+  const src = new DeskDoc(null);
+  src.addBoard("pins-full", 0, 0);
+  src.addPsu(80, 0);
+  const doc = normalizeDocument({
+    ...src.toJSON(),
+    scopeChannels: [
+      { id: "sc1", kind: "net", ref: "bb1.a5" }, // live hole → kept
+      { id: "sc2", kind: "net", ref: "bb9.a5" }, // no such board → dropped
+      { id: "sc3", kind: "net", ref: "psu1.+" }, // live terminal → kept
+      { id: "sc4", kind: "bus", ref: "bus9" }, // a bus channel → kept
+    ],
+    scopeGround: "bb9.a1", // no such board → dropped
+  });
+  assert.deepEqual(
+    doc.scopeChannels.map((c) => c.id),
+    ["sc1", "sc3", "sc4"],
+  );
+  assert.equal(doc.scopeGround, undefined);
+  assert.equal(doc.nextScopeChannelId, 5); // a dropped id is still never reused
+  const kept = normalizeDocument({ ...src.toJSON(), scopeGround: "bb1.j3" });
+  assert.equal(kept.scopeGround, "bb1.j3");
+});
+
+test("removeBoard takes the analyzer's net channels and ground lead on it", () => {
+  const doc = new DeskDoc(null);
+  doc.addBoard("pins-full", 0, 0); // bb1
+  doc.addBoard("pins-full", 0, 30); // bb2
+  const gone = doc.addScopeChannel("net", "bb1.a5");
+  const keep = doc.addScopeChannel("net", "bb2.a5");
+  const bus = doc.addScopeChannel("bus", "bus1");
+  doc.setScopeGround("bb1.j1");
+  const before = doc.toJSON();
+  doc.removeBoard("bb1");
+  assert.deepEqual(
+    doc.scopeChannels.map((c) => c.id),
+    [keep.id, bus.id],
+  );
+  assert.equal(doc.scopeGround, null);
+  // Undo restores the snapshot, channel and lead with it.
+  const restored = new DeskDoc(before);
+  assert.equal(restored.getScopeChannel(gone.id)?.ref, "bb1.a5");
+  assert.equal(restored.scopeGround, "bb1.j1");
+});
+
+test("removing a brick takes the analyzer's channel and ground lead on its terminals", () => {
+  const doc = new DeskDoc(null);
+  doc.addBoard("pins-full", 0, 0);
+  doc.addPsu(80, 0); // psu1
+  doc.addScopeChannel("net", "psu1.+");
+  const keep = doc.addScopeChannel("net", "bb1.a5");
+  doc.setScopeGround("psu1.-");
+  doc.removeComponent("psu1");
+  assert.deepEqual(
+    doc.scopeChannels.map((c) => c.id),
+    [keep.id],
+  );
+  assert.equal(doc.scopeGround, null);
 });
 
 // ── translateAll: sliding the whole desk (the fit-to-screen recentre) ───────

@@ -419,8 +419,12 @@ test("the document keeps the ground lead and the adapter's ids", () => {
   assert.throws(() => doc.setScopeGround("nonsense"), /not an address/);
   assert.equal(doc.setScopeGround(null), true);
   assert.equal("scopeGround" in doc.toJSON(), false);
-  // Loaded: kept when it parses, dropped when it does not.
-  assert.equal(normalizeDocument({ scopeGround: "psu1.-" }).scopeGround, "psu1.-"); // prettier-ignore
+  // Loaded: kept on a real point, dropped when it does not parse or names a
+  // point that does not exist (it goes with its board or brick, issue #15).
+  const withPsu = new DeskDoc();
+  withPsu.addPsu(0, 0);
+  assert.equal(normalizeDocument({ ...withPsu.toJSON(), scopeGround: "psu1.-" }).scopeGround, "psu1.-"); // prettier-ignore
+  assert.equal("scopeGround" in normalizeDocument({ scopeGround: "psu1.-" }), false); // prettier-ignore
   assert.equal("scopeGround" in normalizeDocument({ scopeGround: 7 }), false);
   // An adapter is adp<n>, its counter stored once one is placed.
   assert.equal(doc.toJSON().nextAdapterId, undefined);

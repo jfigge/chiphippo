@@ -113,8 +113,13 @@ test("a binding on a deleted board is ignored, not applied", () => {
   const doc = fullKit();
   doc.nameNet("bb2.a5", "DATA");
   doc.removeBoard("bb2");
-  const nl = buildNetlist(doc.toJSON());
-  // No net contains bb2.a5 anymore, so the name simply resolves to nothing.
+  // The board takes its names with it (issue #15)…
+  assert.equal(doc.netNameAt("bb2.a5"), null);
+  // …and the netlist stays defensive about one that arrives anyway: no net
+  // contains bb2.a5, so the name simply resolves to nothing.
+  const json = doc.toJSON();
+  json.netNames = [{ address: "bb2.a5", name: "DATA" }];
+  const nl = buildNetlist(json);
   assert.equal([...nl.names.values()].includes("DATA"), false);
   assert.equal(nl.nameConflicts.length, 0);
 });

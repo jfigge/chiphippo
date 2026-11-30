@@ -975,13 +975,15 @@ export function normalizeDocument(raw) {
 
   // Net names (Feature 120): a binding is `{ address, name }` — the user names
   // a net by pointing at ONE member hole/terminal on it, so the name survives a
-  // net-key change. Drop a binding whose address no longer parses; dedupe by
-  // address (first wins). Never resolved here — that is the netlist's job.
+  // net-key change. Drop a binding whose address is not a real point on a
+  // surviving board or brick (`validEndpoint`) — an orphan nothing in the UI
+  // can reach to clear (issue #15); dedupe by address (first wins). Never
+  // resolved to a net here — that is the netlist's job.
   const namedAddresses = new Set();
   const netNames = Array.isArray(raw.netNames) ? raw.netNames : [];
   for (const b of netNames) {
     if (!b || typeof b !== "object") continue;
-    if (!parseAddress(b.address)) continue;
+    if (!validEndpoint(b.address)) continue;
     if (typeof b.name !== "string" || b.name.trim() === "") continue;
     if (namedAddresses.has(b.address)) continue;
     namedAddresses.add(b.address);
@@ -1018,8 +1020,11 @@ export function normalizeDocument(raw) {
   // Scope channels (Feature 210): the logic-analyzer's instrument setup — an
   // ordered list of { kind:"net"|"bus", ref } bindings (ref = a member address
   // or a bus id) with an optional label/color. Additive and passive: they touch
-  // neither occupancy, the netlist, nor the engine, so a stale ref simply reads
-  // as undriven until its target returns.
+  // neither occupancy, the netlist, nor the engine. A net channel goes with the
+  // board or brick its point is on (removeBoard/removeComponent), so one on a
+  // point that does not exist is dropped here as well — owner ids are never
+  // reused, so it could never come back. A bus channel whose bus is gone
+  // simply reads as undriven.
   let maxScopeSeq = 0;
   const scopeIds = new Set();
   const scopeChannels = Array.isArray(raw.scopeChannels)
@@ -1033,6 +1038,7 @@ export function normalizeDocument(raw) {
     if (typeof s.ref !== "string" || !s.ref) continue;
     scopeIds.add(s.id);
     maxScopeSeq = Math.max(maxScopeSeq, Number(m[1]));
+    if (s.kind === "net" && !validEndpoint(s.ref)) continue;
     const ch = { id: s.id, kind: s.kind, ref: s.ref };
     if (typeof s.label === "string" && s.label) ch.label = s.label;
     if (typeof s.color === "string" && s.color) ch.color = s.color;
@@ -1040,9 +1046,9 @@ export function normalizeDocument(raw) {
   }
   // The analyzer's ground lead: the member address every voltage lane is
   // read against (and, on a floating AC adapter circuit, that circuit's
-  // ground — sim/floating-grounds.js). Stored only when placed; a stale one
-  // reads as no lead until its target returns, as a channel's does.
-  if (typeof raw.scopeGround === "string" && parseAddress(raw.scopeGround)) {
+  // ground — sim/floating-grounds.js). Stored only when placed, and only on a
+  // point that exists — it goes with its board or brick, as a channel does.
+  if (typeof raw.scopeGround === "string" && validEndpoint(raw.scopeGround)) {
     doc.scopeGround = raw.scopeGround;
   }
 
@@ -2068,6 +2074,8 @@ export class DeskDoc {
     this.#detachSignalFlags(id);
     this.#detachIntegrationTags(id);
     this.#detachProbes(id, { boards: [removed], components: [] });
+    this.#detachNetNames(id);
+    this.#detachScopeLeads(id);
     this.#pruneBusesToWires();
     if (removed.group != null) {
       this.#regroupRuns(
@@ -2702,6 +2710,10 @@ export class DeskDoc {
       this.#pruneBusesToWires();
       // …and a meter's probe on one of its terminals falls loose.
       this.#detachProbes(id, { boards: [], components: [removed] });
+      // …and a name, an analyzer channel or the analyzer's ground lead on
+      // one of its terminals goes with it.
+      this.#detachNetNames(id);
+      this.#detachScopeLeads(id);
     }
   }
 
@@ -3961,6 +3973,37 @@ export class DeskDoc {
     return { address, name: clean };
   }
 
+  /**
+   * Drop every name bound to a point on an owner (board or brick) that is
+   * going away. A binding on a point that no longer exists resolves to no
+   * net, so the probe's Clear name can never reach it, and owner ids are never
+   * reused, so it could never come back to life: left behind, it would sit in
+   * the analyzer's Add channel list for good (issue #15). Undo restores the
+   * whole snapshot, so the name returns with its board.
+   */
+  #detachNetNames(ownerId) {
+    this.#doc.netNames = this.#doc.netNames.filter(
+      (n) => parseAddress(n.address)?.boardId !== ownerId,
+    );
+  }
+
+  /**
+   * Drop every analyzer net channel, and the ground lead, clipped to a point
+   * on an owner that is going away — the same rule as its names
+   * (#detachNetNames): the point can never return, so a lead left on it
+   * would read undriven for good. A BUS channel is the bus's, not a hole's,
+   * and is left alone. Undo restores both with the board.
+   */
+  #detachScopeLeads(ownerId) {
+    const onOwner = (address) => parseAddress(address)?.boardId === ownerId;
+    this.#doc.scopeChannels = this.#doc.scopeChannels.filter(
+      (c) => c.kind !== "net" || !onOwner(c.ref),
+    );
+    if (this.#doc.scopeGround != null && onOwner(this.#doc.scopeGround)) {
+      delete this.#doc.scopeGround;
+    }
+  }
+
   /** Remove the name binding on `address`. @returns {boolean} true if removed. */
   clearNetName(address) {
     const before = this.#doc.netNames.length;
@@ -4483,8 +4526,9 @@ export class DeskDoc {
   // An ordered list of channel bindings persisted with the design so a saved
   // schematic keeps its analyzer setup. A `net` channel binds to a member
   // ADDRESS (surviving a re-key like a net name); a `bus` channel binds to a
-  // bus id. Passive — no occupancy/netlist/engine effect; a dead ref reads as
-  // undriven, coming back to life if its target returns (undo, re-add).
+  // bus id. Passive — no occupancy/netlist/engine effect. A net channel (and
+  // the ground lead) goes with the board or brick its point is on; a bus
+  // channel whose bus is gone reads as undriven until it returns (undo).
 
   /** How many net names the desk holds (no copies made). */
   get netNameCount() {
