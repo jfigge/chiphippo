@@ -47,6 +47,8 @@ import { el } from "../dom.js";
 import { t } from "../i18n.js";
 import { PopupManager } from "../popup-manager.js";
 import { DESKTOP_ACTIONS, toPopupItems } from "../model/menu-actions.js";
+import { PICTURES } from "../model/export/picture.js";
+import { isWeb } from "../web-flavour.js";
 
 const IS_MAC = globalThis.window?.chiphippo?.platform === "darwin";
 
@@ -230,6 +232,20 @@ export class ProjectTabs {
    * Availability is the table's rule over the strip's own state — the same
    * `{canDelete, canDuplicate}` the workspace pushes to the menu bar.
    */
+  /** Export's pictures (model/export/picture.js). A PDF is printed by the
+      desktop app's own window, so the web build offers the SVGs alone — an
+      action with no handler is left out of the menu. */
+  #pictureItems(id) {
+    const items = {};
+    if (!this.#onExportTo) return items;
+    for (const picture of PICTURES) {
+      if (picture.type === "pdf" && isWeb()) continue;
+      items[`desktop-export-${picture.id}`] = () =>
+        this.#onExportTo(id, picture.id);
+    }
+    return items;
+  }
+
   #menuItems(id, { arrivalsOnly = false } = {}) {
     const all = {
       "desktop-add": this.#onAdd && (() => this.#onAdd()),
@@ -238,6 +254,7 @@ export class ProjectTabs {
       "desktop-export": this.#onExport && (() => this.#onExport(id)),
       "desktop-export-kicad": this.#onExportTo && (() => this.#onExportTo(id, "kicad")), // prettier-ignore
       "desktop-export-digital": this.#onExportTo && (() => this.#onExportTo(id, "digital")), // prettier-ignore
+      ...this.#pictureItems(id),
       "desktop-share": this.#onShare && (() => this.#onShare(id)),
       "desktop-properties": this.#onProperties && (() => this.#onProperties(id)), // prettier-ignore
       "desktop-delete": this.#onDelete && (() => this.#onDelete(id)),

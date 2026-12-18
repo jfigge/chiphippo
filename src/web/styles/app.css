@@ -11876,3 +11876,30 @@ body.gallery-window #gallery-root {
   font-size: var(--font-size-sm);
   color: var(--color-danger);
 }
+
+/* ── The picture frame (Desktop ▸ Export ▸ SVG / PDF) ────────────────────────
+   components/picture-frame.js draws a desktop in an <iframe> for the length
+   of one export. It has to be LAID OUT — the drawing is read from computed
+   styles and boxes — but it is never seen: far off the left edge, with no
+   part in the page's own layout. Its size is only the room the desk inside
+   is given; the picture is as big as what is drawn. */
+.picture-frame {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  width: 1600px;
+  height: 1200px;
+  border: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* …and inside it (picture.html): one desk filling the frame. */
+.picture-page {
+  margin: 0;
+}
+
+.picture-stage {
+  position: absolute;
+  inset: 0;
+}

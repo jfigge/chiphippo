@@ -129,6 +129,34 @@ export const DESKTOP_ACTIONS = freeze([
         event: "desktop-export-to",
         payload: "digital",
       },
+      // …and below another rule, the desktop as a PICTURE: each of its two
+      // views as vector artwork (model/export/picture.js `PICTURES`, whose
+      // ids these payloads are).
+      SEPARATOR,
+      {
+        id: "desktop-export-breadboard-svg",
+        labelKey: "menu.desktop.exportBreadboardSvg",
+        event: "desktop-export-to",
+        payload: "breadboard-svg",
+      },
+      {
+        id: "desktop-export-breadboard-pdf",
+        labelKey: "menu.desktop.exportBreadboardPdf",
+        event: "desktop-export-to",
+        payload: "breadboard-pdf",
+      },
+      {
+        id: "desktop-export-schematic-svg",
+        labelKey: "menu.desktop.exportSchematicSvg",
+        event: "desktop-export-to",
+        payload: "schematic-svg",
+      },
+      {
+        id: "desktop-export-schematic-pdf",
+        labelKey: "menu.desktop.exportSchematicPdf",
+        event: "desktop-export-to",
+        payload: "schematic-pdf",
+      },
     ],
   },
   SEPARATOR,

@@ -169,10 +169,11 @@ test("writtenByUs still knows our schematic after KiCad has saved it", () => {
 
 // ── The channel ──────────────────────────────────────────────────────────────
 
-function harness({ open, save } = {}) {
+function harness({ open, save, renderPdf } = {}) {
   const handlers = new Map();
   const captured = [];
   registerExportIpc({
+    renderPdf,
     ipcMain: { handle: (ch, fn) => handlers.set(ch, fn) },
     dialog: {
       showOpenDialog: async (_w, opts) => open(opts ?? _w),
@@ -229,4 +230,101 @@ test("a Digital export saves one file where the panel says", async () => {
   const res = await call({}, "digital", [{ name: "Bench.dig", text: "<c/>" }]);
   assert.equal(res.ok, true);
   assert.equal(fs.readFileSync(target, "utf8"), "<c/>");
+});
+
+// ── Pictures ─────────────────────────────────────────────────────────────────
+
+const PICTURE =
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30" width="40" height="30">' +
+  '<g><rect x="1" y="1" width="8" height="8" fill="#f2efe7"/></g></svg>\n';
+
+test("a picture is one file of its type, and its text is artwork", () => {
+  assert.ok(validateExport("svg", [{ name: "Bench.svg", text: PICTURE }]));
+  // A PDF arrives as the SVG it is printed from.
+  assert.ok(validateExport("pdf", [{ name: "Bench.pdf", text: PICTURE }]));
+  assert.ok(validateExport("svg", [{ name: "Bench-schematic.svg", text: PICTURE }])); // prettier-ignore
+  // The wrong extension for the format, a path, a device name.
+  assert.equal(validateExport("svg", [{ name: "Bench.pdf", text: PICTURE }]), null); // prettier-ignore
+  assert.equal(validateExport("pdf", [{ name: "../Bench.pdf", text: PICTURE }]), null); // prettier-ignore
+  assert.equal(validateExport("svg", [{ name: "NUL.svg", text: PICTURE }]), null); // prettier-ignore
+  // Not a picture at all, or one that would act.
+  assert.equal(validateExport("svg", [{ name: "Bench.svg", text: "<html/>" }]), null); // prettier-ignore
+  assert.equal(
+    validateExport("svg", [
+      { name: "Bench.svg", text: PICTURE.replace("<g>", "<script>x</script><g>") }, // prettier-ignore
+    ]),
+    null,
+  );
+});
+
+test("an SVG export saves the drawing as it arrived", async () => {
+  const dir = tmp();
+  const target = path.join(dir, "Chosen.svg");
+  let asked;
+  const { call, captured } = harness({
+    save: (opts) => {
+      asked = opts;
+      return { canceled: false, filePath: target };
+    },
+    renderPdf: () => assert.fail("an SVG is not printed"),
+  });
+  const res = await call({}, "svg", [{ name: "Bench.svg", text: PICTURE }]);
+  assert.match(asked.defaultPath, /Bench\.svg$/);
+  assert.deepEqual(asked.filters[0].extensions, ["svg"]);
+  assert.equal(res.ok, true);
+  assert.equal(res.path, target);
+  assert.equal(captured[0][0], "save", "the file's grant is kept (MAS)");
+  assert.equal(fs.readFileSync(target, "utf8"), PICTURE);
+});
+
+test("a PDF export prints the drawing, after the panel and before the write", async () => {
+  const dir = tmp();
+  const target = path.join(dir, "Chosen.pdf");
+  const order = [];
+  const { call } = harness({
+    save: (opts) => {
+      order.push("panel");
+      assert.deepEqual(opts.filters[0].extensions, ["pdf"]);
+      return { canceled: false, filePath: target };
+    },
+    renderPdf: async (svg) => {
+      order.push("print");
+      assert.equal(svg, PICTURE);
+      return Buffer.from("%PDF-1.4 fake \xff\x00", "latin1");
+    },
+  });
+  const res = await call({}, "pdf", [{ name: "Bench.pdf", text: PICTURE }]);
+  assert.deepEqual(order, ["panel", "print"]);
+  assert.equal(res.ok, true);
+  // Bytes, not text: nothing re-encoded on the way to disk.
+  assert.deepEqual(
+    fs.readFileSync(target),
+    Buffer.from("%PDF-1.4 fake \xff\x00", "latin1"),
+  );
+});
+
+test("a cancelled picture prints nothing; a failed print writes nothing", async () => {
+  const dir = tmp();
+  const target = path.join(dir, "Kept.pdf");
+  fs.writeFileSync(target, "what was there");
+  const cancelled = harness({
+    save: () => ({ canceled: true }),
+    renderPdf: () => assert.fail("nothing to print for a cancel"),
+  });
+  assert.equal(
+    await cancelled.call({}, "pdf", [{ name: "Bench.pdf", text: PICTURE }]),
+    null,
+  );
+  const failing = harness({
+    save: () => ({ canceled: false, filePath: target }),
+    renderPdf: async () => {
+      throw new Error("printing timed out");
+    },
+  });
+  assert.deepEqual(
+    await failing.call({}, "pdf", [{ name: "Bench.pdf", text: PICTURE }]),
+    { ok: false, code: "write", error: "printing timed out" },
+  );
+  assert.equal(fs.readFileSync(target, "utf8"), "what was there");
 });

@@ -16,7 +16,7 @@
   - an AI circuit builder and AI desk review;
   - a **custom chip designer** (behaviour written in a Verilog subset, with a debugger);
   - **Arduino serial integration**, so real hardware can talk to the simulated circuit;
-  - KiCad and Digital exports, and a bundled user guide in 7 languages.
+  - KiCad and Digital exports, SVG and PDF pictures, and a bundled user guide in 7 languages.
 - **Tech:** Electron 42+ with **vanilla JavaScript** and Node.js. There is **no UI framework and no bundler** for app code, as a hard, permanent constraint. Plain CSS uses design tokens. Tests use Node's built-in `node --test` plus jsdom.
 - **Scale:** about 126k lines of source (72 main-process files, about 480 renderer files) and about 93k lines of tests in 244 test files.
 - **License:** GPL-3.0-or-later. Code the app generates for microcontrollers is exempt under a section-7 additional permission.
@@ -71,7 +71,7 @@ Auxiliary windows relay through main.
 | `app:*` | version and info, close handshake |
 | `settings:*` | read and write settings |
 | `project:*` | boot, new, open, save, recent, recovery |
-| `desktop:*` | export, import, duplicate, export-to KiCad/Digital |
+| `desktop:*` | export, import, duplicate, export-to KiCad/Digital/SVG/PDF |
 | `mem:*` / `memory:*` | ROM sidecars and the memory inspector |
 | `pinout:*` | pin-assignments window |
 | `chipdesign:*` / `chip-library:*` | custom chip designer and library |
@@ -624,12 +624,15 @@ An export report lists what won't come across, what changes, and which footprint
   - Translations: resistors to rails become pull resistors, push buttons become toggles, and floating inputs get pull-ups.
   - Many CD4000 parts and analog parts are omitted and listed.
   - Verified against Digital's command-line runner.
+- **Pictures (SVG, PDF):** the breadboard or the schematic of any desktop as vector artwork.
+  - Drawn off screen by the app's own views, from the document: stopped, unselected, light appearance, whatever is on screen.
+  - A PDF is the same SVG printed to one page its own size by a hidden window. The web build offers the SVGs only.
 - **Elsewhere:**
   - BOM and build steps as RTF.
   - Analyzer as SVG or PNG.
   - Memory as `.bin` or Intel HEX.
   - Serial logs and generated code.
-- **Deferred:** SVG, PNG and PDF export of the desk and schematic (Feature 160).
+- **Deferred:** PNG export of the desk and schematic (the rest of Feature 160).
 
 ---
 
@@ -645,7 +648,7 @@ Three pills plus the Settings gear:
 
 ### Native menu
 - **File:** project actions and BOM.
-- **Desktop:** New, Duplicate, Import, Export, Export To ▸ KiCad/Digital, Properties, Delete.
+- **Desktop:** New, Duplicate, Import, Export, Export To ▸ KiCad/Digital/SVG/PDF, Properties, Delete.
 - **Edit, View and Window.**
 - **Help:** User Guide `⌘/`, Keyboard Shortcuts `⌘K`, Check for Updates (absent in store builds).
 

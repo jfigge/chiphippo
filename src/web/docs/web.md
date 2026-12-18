@@ -36,7 +36,7 @@ Chip Hippo may change it.
 Instead, **Save As…** asks for a name and keeps the project in the browser.
 File ▸ **Open…** lists every project kept there, and each has a **Download**
 button that gives you a copy as a `.chiphippo` file. **Upload from Computer…**
-brings a file in. Exports (a desktop, a KiCad or Digital export, a ROM image, a
+brings a file in. Exports (a desktop, a KiCad or Digital export, an SVG picture, a ROM image, a
 serial log, generated Arduino code) are downloaded. A KiCad export arrives as a
 single `.zip`.
 

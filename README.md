@@ -133,7 +133,9 @@ with its siblings [Rest Hippo](https://github.com/jfigge/resthippo) and Port Hip
   at most half a minute.
 - **Export** — a desktop exports as a **KiCad 8 project** (schematic, symbol
   library and verified footprints, passing KiCad's ERC) or a **Digital** `.dig`
-  circuit, each with a report of anything that did not carry across.
+  circuit, each with a report of anything that did not carry across. The
+  breadboard and the schematic also export as vector **SVG** or **PDF**
+  pictures.
 - **Examples** — every benchable part ships a working demonstration bench inside
   the app, one click away from its pinout window, each one engine-validated
   against its datasheet truth table at build time — plus whole 6502 computers.

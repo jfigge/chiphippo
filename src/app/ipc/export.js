@@ -22,7 +22,7 @@
  * renderer-side exporter produced (web/scripts/model/export/) are written.
  *
  *   desktop:export-to (format, files)
- *       format  "kicad" | "digital"
+ *       format  "kicad" | "digital" | "svg" | "pdf"
  *       files   [{ name, text }] — the export's files, by NAME only
  *
  * THE RENDERER NAMES FILES, NEVER PATHS. Main asks the user where (a native
@@ -48,12 +48,19 @@
  * every footprint linked.
  *
  * A DIGITAL export is one `.dig` file, chosen with an ordinary save panel.
+ *
+ * A PICTURE — "svg" or "pdf" — is one file too, and in both cases what
+ * arrives is the SVG the renderer drew (components/picture-svg.js): written
+ * as it is for the one, printed to a page for the other (picture-pdf.js),
+ * which is main's work because only main has a window to print from. Either
+ * way it is checked to be artwork and nothing else before it goes anywhere.
  */
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
 const { atomicWrite } = require("../store/io");
+const { checkPicture } = require("../picture-pdf");
 
 /** A file base name, as model/export/file-base.js makes one. */
 const FILE_BASE = "[\\w][\\w .-]{0,59}";
@@ -83,6 +90,36 @@ const FORMATS = Object.freeze({
   digital: Object.freeze({
     folder: false,
     files: Object.freeze([new RegExp(`^(${FILE_BASE})\\.dig$`)]),
+  }),
+  svg: Object.freeze({
+    folder: false,
+    picture: true,
+    files: Object.freeze([new RegExp(`^(${FILE_BASE})\\.svg$`)]),
+  }),
+  pdf: Object.freeze({
+    folder: false,
+    picture: true,
+    files: Object.freeze([new RegExp(`^(${FILE_BASE})\\.pdf$`)]),
+  }),
+});
+
+/** A one-file format's save panel: its title, and the filter's name and
+    extension. (A catalog key with its English, as `m` takes them.) */
+const SAVE_PANELS = Object.freeze({
+  digital: Object.freeze({
+    title: ["dialog.exportDigital.title", "Export to Digital"],
+    filter: ["dialog.filter.digital", "Digital circuit"],
+    ext: "dig",
+  }),
+  svg: Object.freeze({
+    title: ["dialog.exportSvg.title", "Export as SVG"],
+    filter: ["dialog.filter.svg", "SVG image"],
+    ext: "svg",
+  }),
+  pdf: Object.freeze({
+    title: ["dialog.exportPdf.title", "Export as PDF"],
+    filter: ["dialog.filter.pdf", "PDF document"],
+    ext: "pdf",
   }),
 });
 
@@ -117,6 +154,8 @@ function validateExport(format, files) {
     ordered.push({ name: file.name, text: file.text });
   }
   if (bases.size > 1 || bytes > MAX_EXPORT_BYTES) return null;
+  // A picture's text is an SVG whichever file it is to become.
+  if (spec.picture && !checkPicture(ordered[0].text)) return null;
   return ordered;
 }
 
@@ -225,6 +264,8 @@ function writeKicadFolder(dir, files, io = { fs, atomicWrite }) {
  * @param {(key: string, fallback: string) => string} deps.m - main's i18n
  * @param {() => object} deps.getBookmarks - the security-scoped bookmark store
  * @param {() => string} deps.defaultDir - where a first export's dialog opens
+ * @param {(svg: string) => Promise<Buffer>} deps.renderPdf - print a
+ *   picture (main hands picture-pdf.js its BrowserWindow and temp folder).
  */
 function registerExportIpc(deps) {
   const { ipcMain, dialog, getMainWindow, m, getBookmarks } = deps;
@@ -261,23 +302,26 @@ function registerExportIpc(deps) {
     return { ...res, path: dir };
   }
 
-  async function exportDigital(files) {
+  /** A one-file export: ask where, then write — a PDF printed first. */
+  async function exportFile(format, files) {
     const [file] = files;
-    const from = lastDir.get("digital") ?? deps.defaultDir();
+    const panel = SAVE_PANELS[format];
+    const from = lastDir.get(format) ?? deps.defaultDir();
     const opts = getBookmarks().dialogOpts({
-      title: m("dialog.exportDigital.title", "Export to Digital"),
+      title: m(...panel.title),
       defaultPath: path.join(from, file.name),
-      filters: [
-        { name: m("dialog.filter.digital", "Digital circuit"), extensions: ["dig"] }, // prettier-ignore
-      ],
+      filters: [{ name: m(...panel.filter), extensions: [panel.ext] }],
       properties: ["createDirectory", "showOverwriteConfirmation"],
     });
     const result = await show("save", opts);
     if (result.canceled || !result.filePath) return null;
     getBookmarks().captureSave(result);
     const target = path.resolve(result.filePath);
-    atomicWrite(target, file.text);
-    lastDir.set("digital", path.dirname(target));
+    // After the panel, so a cancel costs nothing; before the write, so a
+    // print that fails leaves whatever was there.
+    const data = format === "pdf" ? await deps.renderPdf(file.text) : file.text;
+    atomicWrite(target, data);
+    lastDir.set(format, path.dirname(target));
     return {
       ok: true,
       path: target,
@@ -292,7 +336,7 @@ function registerExportIpc(deps) {
     try {
       return format === "kicad"
         ? await exportKicad(valid)
-        : await exportDigital(valid);
+        : await exportFile(format, valid);
     } catch (err) {
       return { ok: false, code: "write", error: err.message };
     }

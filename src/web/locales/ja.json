@@ -54,6 +54,10 @@
       "exportDesktop": "Chip Hippo デスクトップ…",
       "exportKicad": "KiCad プロジェクト…",
       "exportDigital": "Digital 回路…",
+      "exportBreadboardSvg": "ブレッドボードを SVG で…",
+      "exportBreadboardPdf": "ブレッドボードを PDF で…",
+      "exportSchematicSvg": "回路図を SVG で…",
+      "exportSchematicPdf": "回路図を PDF で…",
       "properties": "デスクトップの情報…",
       "delete": "デスクトップを削除",
       "share": "ギャラリーで共有…"
@@ -102,6 +106,8 @@
       "python": "Python ソース",
       "sketch": "Arduino スケッチ",
       "text": "テキスト",
+      "svg": "SVG 画像",
+      "pdf": "PDF 文書",
       "digital": "Digital 回路"
     },
     "regrant": {
@@ -117,6 +123,12 @@
       "title": "KiCad に書き出す",
       "message": "KiCad プロジェクトのフォルダを選んでください。新しいフォルダでも、以前書き出したフォルダでもかまいません。",
       "button": "ここに書き出す"
+    },
+    "exportSvg": {
+      "title": "SVG として書き出す"
+    },
+    "exportPdf": {
+      "title": "PDF として書き出す"
     },
     "exportDigital": {
       "title": "Digital に書き出す"

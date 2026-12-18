@@ -80,6 +80,10 @@
       "exportDesktop": "Chip Hippo Desktop…",
       "exportKicad": "KiCad Project…",
       "exportDigital": "Digital Circuit…",
+      "exportBreadboardSvg": "Breadboard as SVG…",
+      "exportBreadboardPdf": "Breadboard as PDF…",
+      "exportSchematicSvg": "Schematic as SVG…",
+      "exportSchematicPdf": "Schematic as PDF…",
       "properties": "Desktop Properties…",
       "delete": "Delete Desktop",
       "share": "Share to Gallery…"
@@ -128,6 +132,8 @@
       "python": "Python source",
       "sketch": "Arduino sketch",
       "text": "Text",
+      "svg": "SVG image",
+      "pdf": "PDF document",
       "digital": "Digital circuit"
     },
     "regrant": {
@@ -143,6 +149,12 @@
       "title": "Export to KiCad",
       "message": "Choose the folder for the KiCad project — a new one, or the one it was exported to before.",
       "button": "Export Here"
+    },
+    "exportSvg": {
+      "title": "Export as SVG"
+    },
+    "exportPdf": {
+      "title": "Export as PDF"
     },
     "exportDigital": {
       "title": "Export to Digital"

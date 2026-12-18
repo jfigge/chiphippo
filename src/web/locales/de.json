@@ -54,6 +54,10 @@
       "exportDesktop": "Chip-Hippo-Arbeitsblatt…",
       "exportKicad": "KiCad-Projekt…",
       "exportDigital": "Digital-Schaltung…",
+      "exportBreadboardSvg": "Steckbrett als SVG…",
+      "exportBreadboardPdf": "Steckbrett als PDF…",
+      "exportSchematicSvg": "Schaltplan als SVG…",
+      "exportSchematicPdf": "Schaltplan als PDF…",
       "properties": "Arbeitsblatteigenschaften…",
       "delete": "Arbeitsblatt löschen",
       "share": "In der Galerie teilen…"
@@ -102,6 +106,8 @@
       "python": "Python-Quelltext",
       "sketch": "Arduino-Sketch",
       "text": "Text",
+      "svg": "SVG-Bild",
+      "pdf": "PDF-Dokument",
       "digital": "Digital-Schaltung"
     },
     "regrant": {
@@ -117,6 +123,12 @@
       "title": "Nach KiCad exportieren",
       "message": "Wählen Sie den Ordner für das KiCad-Projekt – einen neuen oder den, in den zuvor exportiert wurde.",
       "button": "Hierher exportieren"
+    },
+    "exportSvg": {
+      "title": "Als SVG exportieren"
+    },
+    "exportPdf": {
+      "title": "Als PDF exportieren"
     },
     "exportDigital": {
       "title": "Nach Digital exportieren"

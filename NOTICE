@@ -21,3 +21,11 @@ Third-party artwork:
   the notice printed within the image itself, the LCD module artwork is
   originally designed by Adafruit Industries and licensed CC-BY-SA; see
   https://github.com/adafruit/Fritzing-Library.
+
+Third-party fonts:
+
+  src/web/fonts/Inter-VariableFont_opsz,wght.ttf — the Inter typeface, Copyright (c) 2016
+  The Inter Project Authors (https://github.com/rsms/inter), licensed under the
+  SIL Open Font License, Version 1.1. The full license text is in
+  src/web/fonts/Inter-LICENSE.txt. The font is bundled with the app, and a
+  subset of it is embedded in each PDF the app exports.

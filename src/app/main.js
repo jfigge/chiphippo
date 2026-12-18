@@ -87,6 +87,7 @@ const datasheetDownload = require("./datasheets/download");
 const { DATASHEET_SOURCES } = require("./datasheets/sources");
 const { registerSerialIpc } = require("./ipc/serial");
 const { registerExportIpc } = require("./ipc/export");
+const { renderPdf } = require("./picture-pdf");
 const { reseatImages } = require("./store/project-images");
 const { floatPlacement } = require("../web/scripts/model/float-placement.js");
 // The File and Desktop actions, stated once for the menu bar, the toolbar's
@@ -2746,6 +2747,9 @@ function registerIpc() {
     m,
     getBookmarks,
     defaultDir: () => app.getPath("documents"),
+    // A picture as a PDF: printed from a window nobody sees (picture-pdf.js).
+    renderPdf: (svg) =>
+      renderPdf(svg, { BrowserWindow, tempDir: app.getPath("temp") }),
   });
 
   // Mirrors the bridge's synchronous `platform` value so main stays the

@@ -54,6 +54,10 @@
       "exportDesktop": "Bureau Chip Hippo…",
       "exportKicad": "Projet KiCad…",
       "exportDigital": "Circuit Digital…",
+      "exportBreadboardSvg": "Platine d'essai en SVG…",
+      "exportBreadboardPdf": "Platine d'essai en PDF…",
+      "exportSchematicSvg": "Schéma en SVG…",
+      "exportSchematicPdf": "Schéma en PDF…",
       "properties": "Propriétés du bureau…",
       "delete": "Supprimer le bureau",
       "share": "Partager dans la galerie…"
@@ -102,6 +106,8 @@
       "python": "Source Python",
       "sketch": "Croquis Arduino",
       "text": "Texte",
+      "svg": "Image SVG",
+      "pdf": "Document PDF",
       "digital": "Circuit Digital"
     },
     "regrant": {
@@ -117,6 +123,12 @@
       "title": "Exporter vers KiCad",
       "message": "Choisissez le dossier du projet KiCad : un nouveau, ou celui d'une exportation précédente.",
       "button": "Exporter ici"
+    },
+    "exportSvg": {
+      "title": "Exporter en SVG"
+    },
+    "exportPdf": {
+      "title": "Exporter en PDF"
     },
     "exportDigital": {
       "title": "Exporter vers Digital"

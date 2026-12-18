@@ -106,7 +106,7 @@ turn it into a real circuit board, or keep simulating it somewhere else.
 format. You can also right-click any desktop&#39;s tab and choose <strong>Export</strong> to
 export that desktop. Below Chip Hippo&#39;s own <strong>Chip Hippo Desktop…</strong> (see
 <a href="projects-and-desktops.html">Projects &amp; Desktops</a>) there are two formats, one for
-each of those jobs:</p>
+each of those jobs, and then the desktop as a picture:</p>
 <ul>
 <li><strong>KiCad Project…</strong> writes a project for <a href="https://www.kicad.org">KiCad</a>, the
 free schematic and circuit-board program. Use it to go from breadboard to PCB.</li>
@@ -114,6 +114,9 @@ free schematic and circuit-board program. Use it to go from breadboard to PCB.</
 <a href="https://github.com/hneemann/Digital">Digital</a>, a free logic simulator with
 its own 74xx library. Use it to keep simulating the design with the same
 chips.</li>
+<li><strong>Breadboard as SVG…</strong>, <strong>Breadboard as PDF…</strong>, <strong>Schematic as SVG…</strong> and
+<strong>Schematic as PDF…</strong> save a drawing of the desktop for a page, a web site
+or a print. See <a href="#pictures-svg-and-pdf">Pictures</a> below.</li>
 </ul>
 <p>Exporting only reads the desktop, so you can do it while the circuit is
 running. It never changes your design, and the exported files keep no link to
@@ -420,6 +423,43 @@ which Digital&#39;s library has as its 74189.</li>
 <p>Digital needs its own library to find the chips. It comes in the <code>lib</code> folder
 of the Digital download, which has to stay beside <code>Digital.jar</code>. If a chip
 shows up as missing, check that folder and Digital&#39;s library settings.</p>
+<h2 id="pictures-svg-and-pdf">Pictures: SVG and PDF</h2>
+<p>The last four entries save the desktop as a drawing rather than as a design:</p>
+<ul>
+<li><strong>Breadboard as SVG…</strong> and <strong>Breadboard as PDF…</strong> draw the desk: the boards,
+every part on them, the wires and buses, and your labels and notes.</li>
+<li><strong>Schematic as SVG…</strong> and <strong>Schematic as PDF…</strong> draw the same desktop as its
+<a href="schematic-view.html">schematic</a>, laid out as you left it.</li>
+</ul>
+<p>Both are vector drawings. Lines stay sharp at any size and text stays text, so
+a picture can be enlarged for a poster or searched in a PDF reader.</p>
+<ul>
+<li>An <strong>SVG</strong> suits a web page, a README or a slide, and opens in a browser or
+in a drawing program such as Inkscape, where every part is a group you can
+move or recolour.</li>
+<li>A <strong>PDF</strong> suits printing and sending to someone. It is a single page exactly
+the size of the drawing.</li>
+</ul>
+<p>The picture shows the whole desktop, however far you have zoomed or panned,
+and whichever view is on screen. You do not have to switch to the schematic to
+export it, and you can export a desktop without bringing its tab forward. It is
+always drawn in the light appearance, on a clear background.</p>
+<p>A few things are deliberately left out or drawn at rest:</p>
+<ul>
+<li>The circuit is drawn <strong>stopped</strong>. LEDs are unlit, displays are blank and a
+multimeter shows no reading, even if you export while it runs.</li>
+<li>Nothing is selected, and the tools&#39; own marks (a routed wire&#39;s bend points,
+a probe&#39;s highlight, hover rings) are not drawn.</li>
+<li>An LCD module&#39;s glass and a multimeter&#39;s printed logos are pictures, not
+line work. They are placed in the file as images; everything else is vector.</li>
+</ul>
+<p>Text is set in the app&#39;s own typefaces. A PDF carries them inside the file. An
+SVG names them, so on a computer without them a browser substitutes a similar
+face and a label may sit a little differently.</p>
+<p>A schematic&#39;s file is named after the desktop with <code>-schematic</code> added, so the
+two pictures of one desktop can be saved side by side.</p>
+<p>In <a href="web.html">the browser version</a> the two SVG entries are offered and the PDF
+ones are not. Open the SVG in a browser tab and print it to PDF from there.</p>
 
     </main>
   </div>

@@ -40,7 +40,8 @@ Phase 3, Browse Gallery in the app, and Phase 4, `chiphippo://` links and double
 `.chiphippo` files, 2026-11-01; Phase 5, Share to Gallery — a PR
 in the private submission repo via `services/gallery-worker/`, 2026-11-02, the last: no
 challenges or paid tier; see `.claude/rules/gallery.md`).
-**Deferred** (`features/deferred/`): 160 export image & PDF, 300 selection drags.
+**Deferred** (`features/deferred/`): 160 export image & PDF (its SVG and PDF half landed
+2026-12-18 — see `.claude/rules/picture-export.md`; PNG is what is left), 300 selection drags.
 **Still open**: 260 step 15 — refactor `make demos` onto `model/autobuild.js` (which
 now has `centreDocument` and a second output to honour); 360 auto-routing (plan still in
 `features/`; `model/autoroute.js` + `route-*.js`, the toolbar's Auto-route action).
@@ -170,7 +171,8 @@ steps through it while the circuit runs (plan `features/done/custom-chip-designe
 - **`src/app/`** — Electron **main** (Node, CommonJS): window lifecycle, IPC, and ALL
   native I/O. `main.js` (windows + lifecycle + `ipcMain`), `preload.js` (the
   `window.chiphippo` bridge), `window-state.js` (bounds restore with display-fit check),
-  `close-guard.js` (the close/quit state machine, pure so it is testable), `i18n.js`,
+  `close-guard.js` (the close/quit state machine, pure so it is testable), `picture-pdf.js`
+  (an exported picture checked, and printed to a PDF), `i18n.js`,
   `updater.js`, `store-build.js`, `pinout-chip.js` (a custom chip's pinout-window data,
   held to shape), `deep-link.js` (what the OS hands over: a `chiphippo://` link, a
   `.chiphippo` path), plus:
@@ -365,6 +367,7 @@ means the section of that name in the file below.
 | `.claude/rules/view-3d.md` | "3D view" | 3D view: lazy WebGL, pure scene3d/ builder, models from the desk's own outlines, lamps, gestures |
 | `.claude/rules/web.md` | "The web build" | The web distribution: main bundled into the tab on Electron/Node stand-ins, the in-memory filesystem + IndexedDB, the visitor's files, popups, the Help book (no menu bar), the service worker, release + deploy |
 | `.claude/rules/gallery.md` | "The gallery work" | The gallery work (browsing and sharing): the pure `gallery/` modules (entry format, validator, derive, index), custom chip lineage, the site, Browse Gallery, links, Share to Gallery + the submission service; the retired `gallery` flag |
+| `.claude/rules/picture-export.md` | "Picture export" | Desktop ▸ Export ▸ Breadboard/Schematic as SVG/PDF: the off-screen picture frame, the surface-to-SVG walk, main's check and its PDF print |
 | `.claude/rules/docs-assets.md` | "App icons" · "Datasheet crops" · "User guide & docs" · "Downloading the datasheets" | User guide & docs (one Markdown → app/website/PDF), Datasheet crops, Downloading the datasheets, App icons |
 | `.claude/rules/release.md` | "Auto-update & the store gate" · "Mac App Store packaging" · "Release signing (the direct-download mac build)" · "Linux packaging" | Auto-update & the store gate, Mac App Store packaging (bookmarks, sandbox), Release signing, Linux packaging |
 

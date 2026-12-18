@@ -54,6 +54,10 @@
       "exportDesktop": "Chip Hippo 桌面…",
       "exportKicad": "KiCad 项目…",
       "exportDigital": "Digital 电路…",
+      "exportBreadboardSvg": "面包板导出为 SVG…",
+      "exportBreadboardPdf": "面包板导出为 PDF…",
+      "exportSchematicSvg": "原理图导出为 SVG…",
+      "exportSchematicPdf": "原理图导出为 PDF…",
       "properties": "桌面属性…",
       "delete": "删除桌面",
       "share": "分享到图库…"
@@ -102,6 +106,8 @@
       "python": "Python 源文件",
       "sketch": "Arduino 程序",
       "text": "文本",
+      "svg": "SVG 图像",
+      "pdf": "PDF 文档",
       "digital": "Digital 电路"
     },
     "regrant": {
@@ -117,6 +123,12 @@
       "title": "导出到 KiCad",
       "message": "选择 KiCad 项目的文件夹：新建一个，或选择之前导出过的文件夹。",
       "button": "导出到此处"
+    },
+    "exportSvg": {
+      "title": "导出为 SVG"
+    },
+    "exportPdf": {
+      "title": "导出为 PDF"
     },
     "exportDigital": {
       "title": "导出到 Digital"

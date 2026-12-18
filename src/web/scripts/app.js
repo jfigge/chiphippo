@@ -1703,7 +1703,9 @@ async function init() {
   // the menu and the tab strip reach it late-bound, like the workspace.
   let exporter = null;
   const exportDesktopTo = (id, format) =>
-    exporter?.export(workspace?.desktopSnapshot(id), format);
+    exporter?.export(workspace?.desktopSnapshot(id), format, {
+      customChips: workspace?.customChips ?? [],
+    });
 
   // Desk document (Feature 20): the boards/components/wires of the desktop on
   // screen, held in one in-memory DeskDoc. Anything that mutates it dispatches

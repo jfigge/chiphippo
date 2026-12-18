@@ -6,7 +6,7 @@ turn it into a real circuit board, or keep simulating it somewhere else.
 format. You can also right-click any desktop's tab and choose **Export** to
 export that desktop. Below Chip Hippo's own **Chip Hippo Desktop…** (see
 [Projects & Desktops](projects-and-desktops.md)) there are two formats, one for
-each of those jobs:
+each of those jobs, and then the desktop as a picture:
 
 - **KiCad Project…** writes a project for [KiCad](https://www.kicad.org), the
   free schematic and circuit-board program. Use it to go from breadboard to PCB.
@@ -14,6 +14,9 @@ each of those jobs:
   [Digital](https://github.com/hneemann/Digital), a free logic simulator with
   its own 74xx library. Use it to keep simulating the design with the same
   chips.
+- **Breadboard as SVG…**, **Breadboard as PDF…**, **Schematic as SVG…** and
+  **Schematic as PDF…** save a drawing of the desktop for a page, a web site
+  or a print. See [Pictures](#pictures-svg-and-pdf) below.
 
 Exporting only reads the desktop, so you can do it while the circuit is
 running. It never changes your design, and the exported files keep no link to
@@ -291,3 +294,45 @@ Digital is a logic simulator, so some parts have to be exported as what they
 Digital needs its own library to find the chips. It comes in the `lib` folder
 of the Digital download, which has to stay beside `Digital.jar`. If a chip
 shows up as missing, check that folder and Digital's library settings.
+
+## Pictures: SVG and PDF
+
+The last four entries save the desktop as a drawing rather than as a design:
+
+- **Breadboard as SVG…** and **Breadboard as PDF…** draw the desk: the boards,
+  every part on them, the wires and buses, and your labels and notes.
+- **Schematic as SVG…** and **Schematic as PDF…** draw the same desktop as its
+  [schematic](schematic-view.md), laid out as you left it.
+
+Both are vector drawings. Lines stay sharp at any size and text stays text, so
+a picture can be enlarged for a poster or searched in a PDF reader.
+
+- An **SVG** suits a web page, a README or a slide, and opens in a browser or
+  in a drawing program such as Inkscape, where every part is a group you can
+  move or recolour.
+- A **PDF** suits printing and sending to someone. It is a single page exactly
+  the size of the drawing.
+
+The picture shows the whole desktop, however far you have zoomed or panned,
+and whichever view is on screen. You do not have to switch to the schematic to
+export it, and you can export a desktop without bringing its tab forward. It is
+always drawn in the light appearance, on a clear background.
+
+A few things are deliberately left out or drawn at rest:
+
+- The circuit is drawn **stopped**. LEDs are unlit, displays are blank and a
+  multimeter shows no reading, even if you export while it runs.
+- Nothing is selected, and the tools' own marks (a routed wire's bend points,
+  a probe's highlight, hover rings) are not drawn.
+- An LCD module's glass and a multimeter's printed logos are pictures, not
+  line work. They are placed in the file as images; everything else is vector.
+
+Text is set in the app's own typefaces. A PDF carries them inside the file. An
+SVG names them, so on a computer without them a browser substitutes a similar
+face and a label may sit a little differently.
+
+A schematic's file is named after the desktop with `-schematic` added, so the
+two pictures of one desktop can be saved side by side.
+
+In [the browser version](web.md) the two SVG entries are offered and the PDF
+ones are not. Open the SVG in a browser tab and print it to PDF from there.

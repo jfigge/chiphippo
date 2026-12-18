@@ -54,6 +54,10 @@
       "exportDesktop": "Scrivania Chip Hippo…",
       "exportKicad": "Progetto KiCad…",
       "exportDigital": "Circuito Digital…",
+      "exportBreadboardSvg": "Breadboard come SVG…",
+      "exportBreadboardPdf": "Breadboard come PDF…",
+      "exportSchematicSvg": "Schema come SVG…",
+      "exportSchematicPdf": "Schema come PDF…",
       "properties": "Proprietà della scrivania…",
       "delete": "Elimina la scrivania",
       "share": "Condividi nella galleria…"
@@ -102,6 +106,8 @@
       "python": "Sorgente Python",
       "sketch": "Sketch Arduino",
       "text": "Testo",
+      "svg": "Immagine SVG",
+      "pdf": "Documento PDF",
       "digital": "Circuito Digital"
     },
     "regrant": {
@@ -117,6 +123,12 @@
       "title": "Esporta in KiCad",
       "message": "Scegli la cartella del progetto KiCad: una nuova, o quella di un'esportazione precedente.",
       "button": "Esporta qui"
+    },
+    "exportSvg": {
+      "title": "Esporta come SVG"
+    },
+    "exportPdf": {
+      "title": "Esporta come PDF"
     },
     "exportDigital": {
       "title": "Esporta in Digital"
