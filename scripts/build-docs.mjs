@@ -42,13 +42,13 @@ import { slugifyHeadingHtml } from "../src/web/scripts/heading-slug.js";
 // which pages exist must not be a per-output decision. Re-exported because
 // build-pdf.mjs imports PAGES from here.
 import { PAGES } from "../src/web/scripts/docs-pages.js";
+import { SITE_URL, describe, firstImage, shareCard } from "./site-meta.mjs";
 
 export { PAGES };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const SRC = resolve(ROOT, "src/web/docs");
 const OUT = resolve(ROOT, "website/docs");
-const SITE_URL = "https://chiphippo.com";
 
 // marked is an ESM-only package; bare specifiers don't honor NODE_PATH, so
 // resolve it by file path. Locally it's a src/ devDependency; CI can point us
@@ -149,7 +149,14 @@ kbd{font-family:inherit;font-size:.8em;background:var(--surface-0);border:1px so
 @media(max-width:820px){.layout{grid-template-columns:1fr;gap:20px}.sidebar{position:static;max-height:none;border-bottom:1px solid var(--surface-0);padding-bottom:16px}}
 `;
 
+// What a page says about itself (site-meta.mjs): its opening paragraph as the
+// description — a search result's snippet, and what an assistant reads first —
+// and its own first screenshot as the share picture.
 function page({ title, slug, body }) {
+  const description = esc(
+    describe(body) || `${title} — the Chip Hippo user guide.`,
+  );
+  const card = shareCard(firstImage(body));
   const nav = PAGES.map((p) => {
     const cls =
       p.slug === slug ? "doc-nav-link doc-nav-link--active" : "doc-nav-link";
@@ -164,16 +171,16 @@ function page({ title, slug, body }) {
   <meta name="theme-color" content="#2F855A" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>${esc(title)} · Chip Hippo Guide</title>
-  <meta name="description" content="${esc(title)} — the Chip Hippo user guide." />
+  <meta name="description" content="${description}" />
   <link rel="canonical" href="${SITE_URL}/docs/${outFile({ slug })}" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Chip Hippo" />
   <meta property="og:title" content="${esc(title)} · Chip Hippo Guide" />
-  <meta property="og:description" content="${esc(title)} — the Chip Hippo user guide." />
+  <meta property="og:description" content="${description}" />
   <meta property="og:url" content="${SITE_URL}/docs/${outFile({ slug })}" />
-  <meta name="twitter:card" content="summary" />
+${card}
   <meta name="twitter:title" content="${esc(title)} · Chip Hippo Guide" />
-  <meta name="twitter:description" content="${esc(title)} — the Chip Hippo user guide." />
+  <meta name="twitter:description" content="${description}" />
   <style>${STYLE}</style>
 </head>
 <body>
@@ -206,6 +213,7 @@ if (IS_MAIN) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
 
+  const described = []; // {title, url, description} — llms.txt's lines
   for (const p of PAGES) {
     const mdPath = resolve(SRC, `${p.file ?? p.slug}.md`);
     if (!existsSync(mdPath)) {
@@ -217,6 +225,11 @@ if (IS_MAIN) {
       resolve(OUT, outFile(p)),
       page({ title: p.title, slug: p.slug, body }),
     );
+    described.push({
+      title: p.title,
+      url: `${SITE_URL}/docs/${outFile(p)}`,
+      description: describe(body),
+    });
   }
 
   if (existsSync(resolve(SRC, "images"))) {
@@ -231,6 +244,7 @@ if (IS_MAIN) {
     `${SITE_URL}/chips.html`,
     `${SITE_URL}/releases.html`,
     `${SITE_URL}/privacy.html`,
+    `${SITE_URL}/gallery/`,
     `${SITE_URL}/code-signing-policy.html`,
     ...PAGES.map((p) => `${SITE_URL}/docs/${outFile(p)}`),
   ];
@@ -240,7 +254,39 @@ if (IS_MAIN) {
     `\n</urlset>\n`;
   writeFileSync(resolve(ROOT, "website/sitemap.xml"), sitemap);
 
+  // llms.txt (llmstxt.org): the site in plain Markdown for an AI assistant —
+  // what Chip Hippo is, then every page with the sentence that describes it.
+  const line = ({ title, url, description }) =>
+    `- [${title}](${url})${description ? `: ${description}` : ""}`;
+  const llms = [
+    "# Chip Hippo",
+    "",
+    "> Chip Hippo is a free, open-source breadboard designer and simulator for 74LS TTL and CD4000 CMOS logic circuits. Place breadboards, DIP chips, wires, switches and LEDs on a virtual desk, press Run, and the simulation traces every net. It runs on macOS, Windows and Linux, and in a browser with nothing to install; it works offline, with no account and no telemetry.",
+    "",
+    "It simulates 74LS and CD4000 logic, memory chips (RAM, ROM, EEPROM), the W65C02 and Z80A processors, 555 and other timers, discretes (resistors, capacitors, inductors, diodes, transistors, LEDs, 7-segment displays, LCDs), op-amps, regulators and relays. Spice Lite is a second, analog engine that solves voltages and currents. It also has a logic analyzer, a multimeter, a schematic view, a 3D view, KiCad export, an Arduino serial link, custom chips written in a Verilog subset and an optional AI circuit builder. Its library covers the chips of well-known breadboard projects — Ben Eater's 8-bit computer (74LS189 RAM, 74LS173 registers, 74LS245 bus transceivers, 74LS161 counter, 28C16 EEPROM) and 6502 computer (W65C02, W65C22, 28C256 EEPROM, 16×2 LCD) — so a build can be tried before real parts are wired.",
+    "",
+    "## Start here",
+    "",
+    line({ title: "Home and downloads", url: `${SITE_URL}/`, description: "What Chip Hippo does, with installers for macOS, Windows and Linux." }), // prettier-ignore
+    line({ title: "Run it in a browser", url: `${SITE_URL}/desktop/`, description: "The same app as a web page, nothing to install." }), // prettier-ignore
+    line({ title: "Supported chips", url: `${SITE_URL}/chips.html`, description: "Every chip the app simulates, by family." }), // prettier-ignore
+    line({ title: "Circuit gallery", url: `${SITE_URL}/gallery/`, description: "Circuits built in Chip Hippo, to open in a browser or download." }), // prettier-ignore
+    line({ title: "Release notes", url: `${SITE_URL}/releases.html`, description: "What changed in every release." }), // prettier-ignore
+    line({ title: "Source code", url: "https://github.com/jfigge/chiphippo", description: "GPL-3.0-or-later, on GitHub." }), // prettier-ignore
+    "",
+    "## User guide",
+    "",
+    ...described.map(line),
+    "",
+    "## Optional",
+    "",
+    line({ title: "Privacy", url: `${SITE_URL}/privacy.html`, description: "No accounts, no telemetry, no tracking." }), // prettier-ignore
+    line({ title: "Code signing policy", url: `${SITE_URL}/code-signing-policy.html`, description: "How release binaries are built and signed." }), // prettier-ignore
+    "",
+  ].join("\n");
+  writeFileSync(resolve(ROOT, "website/llms.txt"), llms);
+
   console.log(
-    `Built ${PAGES.length} guide pages → website/docs/, copied images, wrote website/sitemap.xml`,
+    `Built ${PAGES.length} guide pages → website/docs/, copied images, wrote website/sitemap.xml and website/llms.txt`,
   );
 }

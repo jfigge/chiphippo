@@ -161,6 +161,9 @@ jobs:
             rm -rf website/docs
             cp -R "$CODE/website/docs" website/docs
             cp "$CODE/website/sitemap.xml" "$CODE/website/chips.html" website/
+            # llms.txt lists the guide's pages, so it is the release's too —
+            # once a release writes one; until then this commit's stands.
+            if [ -f "$CODE/website/llms.txt" ]; then cp "$CODE/website/llms.txt" website/; fi
             node scripts/build-release-notes.mjs
           fi
 
@@ -211,7 +214,10 @@ jobs:
             fi
             cp -R "$CODE/website/gallery" website/gallery
           fi
-          node "$CODE/scripts/build-gallery.mjs" --strict \
+          # --static: the entries are also written into the page as a plain
+          # list, so a reader that runs no script (a crawler, an AI assistant)
+          # sees them. A release from before the flag ignores it.
+          node "$CODE/scripts/build-gallery.mjs" --strict --static \
             --out website/gallery \
             --demos website/desktop/demos \
             --entries .gallery-repo/entries \

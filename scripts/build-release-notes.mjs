@@ -38,11 +38,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { LOGO, STYLE, esc } from "./build-chips-page.mjs";
+import { SITE_URL, shareCard } from "./site-meta.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const NOTES = resolve(ROOT, "website/release-notes.json");
 export const OUT = resolve(ROOT, "website/releases.html");
-const SITE_URL = "https://chiphippo.com";
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 
 /** The release commits `make release` itself makes, which are not news. */
@@ -155,6 +155,7 @@ export function renderReleasesPage(notes) {
   <meta property="og:title" content="Release notes — Chip Hippo" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:url" content="${SITE_URL}/releases.html" />
+${shareCard()}
   <style>${STYLE}${NOTES_STYLE}
   </style>
 </head>

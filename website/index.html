@@ -25,19 +25,20 @@
   <meta property="og:description" content="Design and simulate 74xx TTL and CD4000 CMOS logic circuits on a virtual desktop. Place chips, wire them, hit Run, and watch the circuit come alive — all offline." />
   <meta property="og:url" content="https://chiphippo.com/" />
   <!-- Share card. The URL must be ABSOLUTE: a crawler or chat client resolves
-       these against nothing. It reuses a hero screenshot rather than shipping a
-       separate asset — for a tool like this the product is the picture — and
-       declaring the real pixel size lets a client reserve the space instead of
-       reflowing the preview when the image lands. -->
-  <meta property="og:image" content="https://chiphippo.com/hero-breadboard2.png" />
-  <meta property="og:image:width" content="1306" />
-  <meta property="og:image:height" content="802" />
-  <meta property="og:image:alt" content="A Chip Hippo breadboard: four slide switches feed a 74LS00 quad NAND through pull-down resistors, and its four outputs drive LEDs." />
+       these against nothing. It is the user guide's Overview screenshot — the
+       whole window, parts tray and a wired circuit, which is what a link preview or an
+       AI assistant is looking for — and declaring the real pixel
+       size lets a client reserve the space instead of reflowing the preview
+       when the image lands. -->
+  <meta property="og:image" content="https://chiphippo.com/docs/images/overview.png" />
+  <meta property="og:image:width" content="2560" />
+  <meta property="og:image:height" content="1544" />
+  <meta property="og:image:alt" content="Chip Hippo's window: the parts tray beside a breadboard holding a 74LS161 4-bit counter, wired to a 5 V supply and a 2 Hz clock, with a row of LEDs on its outputs." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Chip Hippo — TTL & CMOS Breadboard Designer & Simulator" />
   <meta name="twitter:description" content="Design and simulate 74xx TTL and CD4000 CMOS logic circuits on a virtual desktop — for macOS, Windows, and Linux, all offline." />
-  <meta name="twitter:image" content="https://chiphippo.com/hero-breadboard2.png" />
-  <meta name="twitter:image:alt" content="A Chip Hippo breadboard: four slide switches feed a 74LS00 quad NAND through pull-down resistors, and its four outputs drive LEDs." />
+  <meta name="twitter:image" content="https://chiphippo.com/docs/images/overview.png" />
+  <meta name="twitter:image:alt" content="Chip Hippo's window: the parts tray beside a breadboard holding a 74LS161 4-bit counter, wired to a 5 V supply and a 2 Hz clock, with a row of LEDs on its outputs." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -47,6 +48,20 @@
     "operatingSystem": "macOS, Windows, Linux",
     "description": "Design and simulate 74xx TTL and CD4000 CMOS logic circuits on a virtual desktop. Place chips, wire them up, and simulate the whole circuit — all offline.",
     "url": "https://chiphippo.com/",
+    "image": "https://chiphippo.com/docs/images/overview.png",
+    "screenshot": {
+      "@type": "ImageObject",
+      "url": "https://chiphippo.com/docs/images/overview.png",
+      "width": 2560,
+      "height": 1544,
+      "caption": "Chip Hippo's window: the parts tray beside a breadboard holding a 74LS161 4-bit counter, wired to a 5 V supply and a 2 Hz clock, with a row of LEDs on its outputs."
+    },
+    "isAccessibleForFree": true,
+    "keywords": "breadboard simulator, logic simulator, 74LS TTL, CD4000 CMOS, 6502, Z80, 555 timer, digital electronics, circuit simulator",
+    "sameAs": [
+      "https://github.com/jfigge/chiphippo",
+      "https://apps.apple.com/us/app/chip-hippo/id6797996411"
+    ],
     "downloadUrl": "https://github.com/jfigge/chiphippo/releases/latest",
     "installUrl": "https://apps.apple.com/us/app/chip-hippo/id6797996411",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -941,6 +956,54 @@
       </div>
 
     </div>
+  </div>
+</section>
+
+<!-- ── Builds ───────────────────────────────────────────────────────────────── -->
+<!-- What people come looking for, in their own words: the projects a visitor
+     (or a search engine, or an AI assistant asked "can I simulate X?") names.
+     Every part named here is in the catalog, and every example ships. -->
+<section class="section" id="builds">
+  <div class="section-inner">
+    <p class="section-tag">Builds</p>
+    <h2 class="section-title">What can you build?</h2>
+    <p class="section-body">Try a circuit on the virtual bench before you buy the parts or pull a single wire. These are the kinds of build it is made for.</p>
+
+    <div class="feature-grid">
+
+      <div class="feature-card">
+        <h3>Ben Eater's 8-bit breadboard computer</h3>
+        <p>The 74LS chips the build is made of are all in the library — 74LS189 RAM, 74LS173 registers, 74LS245 bus transceivers, 74LS161 counter, 74LS283 adders, 74LS138 decoders and 28C16 EEPROMs — on as many full-size breadboards as you need.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>A 6502 computer</h3>
+        <p>The library has the W65C02, the W65C22 VIA, a 28C256 EEPROM, 62256 RAM and a 16×2 character LCD. The W65C02's example opens a working computer that types Hello World, and the CPU monitor steps through it an instruction at a time.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>A Z80 computer</h3>
+        <p>A Z80A reading its program from ROM and driving an LCD through its I/O ports — it ships as an example too, with breakpoints, registers and memory in the monitor.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>555 timer circuits</h3>
+        <p>Astable oscillators, one-shots and tone generators, with real resistor and capacitor values setting the timing. Under Spice Lite a speaker plays the tone the circuit makes.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>Counters, registers and displays</h3>
+        <p>Binary and decade counters, shift registers, latches and decoders driving LEDs and 7-segment displays — the classic 74LS and CD4000 digital logic exercises, and most chips come with an example circuit to open.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>Power supplies and analog stages</h3>
+        <p>An LM7805 or LM317 regulator, a transformer and bridge rectifier, op-amps, comparators, transistors and relays — solved as voltages and currents by Spice Lite and measured with the multimeter.</p>
+      </div>
+
+    </div>
+
+    <p class="section-body" style="margin-top:32px">Browse finished circuits in the <a href="/gallery/">circuit gallery</a>, see <a href="/chips.html">every supported chip</a>, or <a href="/desktop/">run Chip Hippo in your browser</a> with nothing to install.</p>
   </div>
 </section>
 

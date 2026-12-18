@@ -88,6 +88,13 @@ everyone.
   fails on any entry left out. The page is the site's chrome copied from releases.html,
   indexable (its `noindex` went with the flag); its links are plain
   `/desktop/?gallery=<id>`.
+- **The entries are in the page's HTML too** (2026-12-18): `build-gallery.mjs --static`
+  (`staticPage`; `staticList`/`withStaticList`) writes a plain list — title linking to
+  `#<id>`, author, description, tags, all escaped — inside `<div id="gallery">` of the
+  PUBLISHED page, so a crawler or AI assistant that runs no script reads every design;
+  `gallery.js` clears it before the view draws. Only the deploy passes the flag (a
+  release from before it ignores it): `--out` defaults to the committed page, which
+  stays empty there and which a local `make gallery` must not edit.
 - **`scripts/render-gallery-thumbs.mjs`**: serve the staged site (desktop/ + gallery/),
   open each entry in headless Chrome the way a visitor does
   (`/desktop/?nosw&gallery=<id>`), each in a FRESH browser context, wait

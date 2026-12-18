@@ -45,8 +45,14 @@ const json = async (url) => {
 
 const entryUrl = (id, file) => `entries/${encodeURIComponent(id)}/${file}`;
 
+// The published page carries the entries as a plain list in the grid's place
+// (scripts/build-gallery.mjs `--static`), for a reader that runs no script;
+// the view draws over it.
+const root = document.getElementById("gallery");
+root.replaceChildren();
+
 const view = new GalleryView({
-  root: document.getElementById("gallery"),
+  root,
   source: {
     index: async () => normalizeIndex(await json("index.json")),
     entry: async (id) => normalizeEntry(await json(entryUrl(id, "entry.json"))),

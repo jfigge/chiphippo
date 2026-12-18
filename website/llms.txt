@@ -1,0 +1,50 @@
+# Chip Hippo
+
+> Chip Hippo is a free, open-source breadboard designer and simulator for 74LS TTL and CD4000 CMOS logic circuits. Place breadboards, DIP chips, wires, switches and LEDs on a virtual desk, press Run, and the simulation traces every net. It runs on macOS, Windows and Linux, and in a browser with nothing to install; it works offline, with no account and no telemetry.
+
+It simulates 74LS and CD4000 logic, memory chips (RAM, ROM, EEPROM), the W65C02 and Z80A processors, 555 and other timers, discretes (resistors, capacitors, inductors, diodes, transistors, LEDs, 7-segment displays, LCDs), op-amps, regulators and relays. Spice Lite is a second, analog engine that solves voltages and currents. It also has a logic analyzer, a multimeter, a schematic view, a 3D view, KiCad export, an Arduino serial link, custom chips written in a Verilog subset and an optional AI circuit builder. Its library covers the chips of well-known breadboard projects — Ben Eater's 8-bit computer (74LS189 RAM, 74LS173 registers, 74LS245 bus transceivers, 74LS161 counter, 28C16 EEPROM) and 6502 computer (W65C02, W65C22, 28C256 EEPROM, 16×2 LCD) — so a build can be tried before real parts are wired.
+
+## Start here
+
+- [Home and downloads](https://chiphippo.com/): What Chip Hippo does, with installers for macOS, Windows and Linux.
+- [Run it in a browser](https://chiphippo.com/desktop/): The same app as a web page, nothing to install.
+- [Supported chips](https://chiphippo.com/chips.html): Every chip the app simulates, by family.
+- [Circuit gallery](https://chiphippo.com/gallery/): Circuits built in Chip Hippo, to open in a browser or download.
+- [Release notes](https://chiphippo.com/releases.html): What changed in every release.
+- [Source code](https://github.com/jfigge/chiphippo): GPL-3.0-or-later, on GitHub.
+
+## User guide
+
+- [Overview](https://chiphippo.com/docs/index.html): Chip Hippo is a desktop app for designing and simulating 74xx TTL logic circuits on virtual solderless breadboards.
+- [Getting Started](https://chiphippo.com/docs/getting-started.html): This page walks through building the smallest possible circuit — a breadboard, a power supply, and an LED — from a completely empty desk to a lit LED.
+- [The Desk & Breadboards](https://chiphippo.com/docs/the-desk.html): The desk is Chip Hippo's infinite, pannable, zoomable workspace — the place every board, chip, wire, and power source lives.
+- [Veroboard](https://chiphippo.com/docs/veroboard.html): A veroboard (stripboard) is the board a circuit moves to once it works: a sheet of holes on the 0.1 in (2.54 mm) pitch with copper strips running underneath.
+- [Chips & Components](https://chiphippo.com/docs/components.html): Everything that isn't a breadboard strip lives in the Parts palette on the left: 74LS and CD4000 logic chips, CPUs, 65xx interface chips, memory chips…
+- [Wiring, Nets & Buses](https://chiphippo.com/docs/wiring.html): Wires are how you connect the holes, rails, and terminals you've already populated with boards and parts into a working circuit.
+- [Power & Clock Sources](https://chiphippo.com/docs/power-and-clocks.html): Every circuit needs somewhere to draw power from and, for sequential parts, a signal to step them along.
+- [The Chip Library](https://chiphippo.com/docs/chip-library.html): The parts palette's CHIPS folder holds a broad shelf of DIP logic from two families — 74LS TTL, everything from a single quad NAND gate up to octal shift…
+- [Custom Chips](https://chiphippo.com/docs/custom-chips.html): When the part you need isn't in the library, design it. A custom chip is a DIP package you lay out yourself — how many pins, which is which — with its…
+- [Running a Simulation](https://chiphippo.com/docs/simulation.html): Once a circuit is wired up, Run hands it to the simulation engine, which traces power from every supply, resolves the electrical state of every net, and…
+- [Spice Lite](https://chiphippo.com/docs/spice-lite.html): Spice Lite is a second, more electrical way of running a circuit. The standard engine treats every wire as a perfect logic level that arrives instantly.
+- [Probing & Net Names](https://chiphippo.com/docs/probing.html): Once a circuit is wired up, the probe is how you ask "what's this actually connected to?" — click any hole, pin, or terminal and Chip Hippo highlights every…
+- [The Multimeter](https://chiphippo.com/docs/multimeter.html): The multimeter is a bench digital meter you put beside the board and touch to the circuit with two probes.
+- [Memory Chips & the Inspector](https://chiphippo.com/docs/memory.html): Chip Hippo's memory catalog covers both sides of the RAM/ROM divide: address an 8K/32K/128K SRAM — or the little 16×4 74LS189 — for scratch storage that…
+- [Logic Analyzer & Timing](https://chiphippo.com/docs/logic-analyzer.html): The Analyzer is a bottom-docked panel that records the live simulation and draws it as a scrolling timing diagram — one lane per signal you've chosen to…
+- [Build Guide & BOM](https://chiphippo.com/docs/build-guide.html): Once a circuit is wired up on the desk, Chip Hippo can turn it into the paperwork you'd actually want on the bench: a bill of materials (what to buy, and how…
+- [Schematic View](https://chiphippo.com/docs/schematic-view.html): The desk shows your circuit exactly as you built it — a physical breadboard with chips seated in holes and wires running point to point.
+- [3D View](https://chiphippo.com/docs/3d-view.html): The 3D view stands the circuit on your desk up in three dimensions: the breadboards with their holes and rail stripes, every chip on its legs, the switches…
+- [AI Circuit Builder](https://chiphippo.com/docs/ai-builder.html): The AI builder is a bottom-docked panel where you describe a circuit in plain English and get a real, wired, simulation-proven design to place on the desk.
+- [Arduino Integration](https://chiphippo.com/docs/arduino.html): Chip Hippo can talk to a real Arduino over USB while the circuit runs.
+- [Serial Protocol](https://chiphippo.com/docs/serial-protocol.html): Chip Hippo serial protocol, version 1. This page defines the bytes that travel between Chip Hippo and a board at the other end of a serial connection.
+- [Files, Saving & Undo](https://chiphippo.com/docs/files-and-undo.html): Chip Hippo keeps your work in one ordinary file you can see, move, and share.
+- [Projects & Desktops](https://chiphippo.com/docs/projects-and-desktops.html): A big build eventually needs a bench beside it. You want to work out a clock module, an address decoder, or a memory map without doing it in the middle of…
+- [Exporting to Other Tools](https://chiphippo.com/docs/exporting.html): A design that works on the desk is often only the beginning. You might want to turn it into a real circuit board, or keep simulating it somewhere else.
+- [The Gallery](https://chiphippo.com/docs/gallery.html): The gallery is a collection of circuits built in Chip Hippo, at chiphippo.com/gallery.
+- [Chip Hippo in the Browser](https://chiphippo.com/docs/web.html): Chip Hippo also runs in a web browser, with nothing to install.
+- [Settings](https://chiphippo.com/docs/settings.html): Chip Hippo keeps its handful of app-wide preferences in one small Settings dialog — a tabbed master-detail card with a left nav rail and a panel on the right.
+- [Keyboard Shortcuts](https://chiphippo.com/docs/keyboard-shortcuts.html): Chip Hippo follows Electron's CmdOrCtrl convention throughout, so every shortcut listed here as Cmd also works as Ctrl on Windows and Linux.
+
+## Optional
+
+- [Privacy](https://chiphippo.com/privacy.html): No accounts, no telemetry, no tracking.
+- [Code signing policy](https://chiphippo.com/code-signing-policy.html): How release binaries are built and signed.

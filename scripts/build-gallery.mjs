@@ -38,8 +38,14 @@
 // One that fails is left out and reported; `--strict` (the deploy) fails the
 // build instead, so a broken seed is a red deploy rather than a quiet gap.
 //
+// `--static` (the deploy) also writes the entries INTO the published page, as
+// a plain list inside `<div id="gallery">` that gallery.js replaces with the
+// grid: a crawler or an AI assistant that runs no script still reads every
+// design's title, author and description. Only on request, because `--out`
+// defaults to the committed page, which a local `make gallery` must not edit.
+//
 //   node scripts/build-gallery.mjs [--demos DIR] [--entries DIR] [--out DIR]
-//     [--app-version X.Y.Z] [--generated YYYY-MM-DD] [--strict]
+//     [--app-version X.Y.Z] [--generated YYYY-MM-DD] [--strict] [--static]
 
 import {
   copyFileSync,
@@ -125,6 +131,44 @@ export function namedForEntry(design, { title, description }) {
   }
 }
 
+const escHtml = (s) =>
+  String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+/** Where the page keeps its grid — and, published, the list below. */
+const GALLERY_ROOT_RE = /<div id="gallery">[\s\S]*?<\/div>/;
+
+/**
+ * The entries as plain HTML — what the published page says before (or
+ * without) its script: each design's title linking to its own address on the
+ * page (`#<id>`, which the script opens), its author, description and tags.
+ * @param {object[]} entries - normalized entries, in the index's order.
+ */
+export function staticList(entries) {
+  const items = entries.map((e) => {
+    const tags = (e.tags ?? []).length ? ` <em>${escHtml(e.tags.join(", "))}</em>` : ""; // prettier-ignore
+    const says = e.description ? ` — ${escHtml(e.description)}` : "";
+    return `    <li><a href="#${escHtml(e.id)}">${escHtml(e.title)}</a> by ${escHtml(e.author)}${says}${tags}</li>`;
+  });
+  return `<ul class="gallery-static">\n${items.join("\n")}\n  </ul>`;
+}
+
+/**
+ * The page with the list written into its grid's place; unchanged when it
+ * has no such place (a page from before the list).
+ * @param {string} html - the gallery's index.html.
+ * @param {object[]} entries
+ */
+export function withStaticList(html, entries) {
+  return html.replace(
+    GALLERY_ROOT_RE,
+    () => `<div id="gallery">\n  ${staticList(entries)}\n  </div>`,
+  );
+}
+
 /** An entry's metadata, the derived block from the validator. */
 function entryOf(fields, result, extra) {
   return normalizeEntry({
@@ -140,7 +184,7 @@ function entryOf(fields, result, extra) {
 /**
  * Build the gallery's published files.
  * @param {{seed?: string, demos?: string, entries?: string|null, out?: string,
- *   appVersion?: string, generated?: string}} [opts]
+ *   appVersion?: string, generated?: string, staticPage?: boolean}} [opts]
  * @returns {{index: object, problems: Array<{id: string, problems: object[]}>,
  *   written: number}}
  */
@@ -151,6 +195,7 @@ export function buildGallery({
   out = join(ROOT, "website/gallery"),
   appVersion = JSON.parse(readFileSync(join(ROOT, "src/package.json"), "utf8")).version, // prettier-ignore
   generated = new Date().toISOString().slice(0, 10),
+  staticPage = false,
 } = {}) {
   const published = []; // {entry, design, dir}
   const problems = [];
@@ -252,6 +297,13 @@ export function buildGallery({
   for (const file of LIB_FILES) {
     copyFileSync(join(ROOT, "src/web/scripts/gallery", file), join(out, "lib", file)); // prettier-ignore
   }
+  // The page's own copy of the list (`--static`), in the index's order.
+  const pagePath = join(out, "index.html");
+  if (staticPage && existsSync(pagePath)) {
+    const byId = new Map(published.map((p) => [p.entry.id, p.entry]));
+    const listed = index.entries.map((e) => byId.get(e.id)).filter(Boolean);
+    writeFileSync(pagePath, withStaticList(readFileSync(pagePath, "utf8"), listed)); // prettier-ignore
+  }
   return { index, problems, written: published.length };
 }
 
@@ -274,6 +326,7 @@ if (IS_MAIN) {
   }
   if (arg("app-version")) opts.appVersion = arg("app-version");
   if (arg("generated")) opts.generated = arg("generated");
+  if (process.argv.includes("--static")) opts.staticPage = true;
   const { problems, written } = buildGallery(opts);
   for (const p of problems) {
     console.error(`gallery: ${p.id} left out — ${JSON.stringify(p.problems)}`);

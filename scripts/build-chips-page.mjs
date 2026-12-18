@@ -42,11 +42,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { CHIP_DEFS } from "../src/web/scripts/catalog/index.js";
+import { SITE_URL, shareCard } from "./site-meta.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEMOS_DIR = resolve(ROOT, "src/web/demos");
 export const OUT = resolve(ROOT, "website/chips.html");
-const SITE_URL = "https://chiphippo.com";
 
 /**
  * The page's sections, in order. `bands` are ordered lists of catalog
@@ -334,6 +334,7 @@ export function renderChipsPage(sections = chipSections()) {
   <meta property="og:title" content="Supported chips — Chip Hippo" />
   <meta property="og:description" content="${esc(description)}" />
   <meta property="og:url" content="${SITE_URL}/chips.html" />
+${shareCard()}
   <style>${STYLE}
   </style>
 </head>

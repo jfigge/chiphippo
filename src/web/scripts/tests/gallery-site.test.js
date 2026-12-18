@@ -22,13 +22,13 @@
 // grid (gallery/gallery-view.js) on a DOM.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"; // prettier-ignore
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"; // prettier-ignore
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 
-import { LIB_FILES, buildGallery } from "../../../../scripts/build-gallery.mjs";
+import { LIB_FILES, buildGallery, staticList } from "../../../../scripts/build-gallery.mjs"; // prettier-ignore
 import { ENTRY_ID_RE } from "../gallery/entry-format.js";
 import { GalleryView, filterEntries, tagsOf } from "../gallery/gallery-view.js";
 
@@ -80,6 +80,46 @@ test("every seed builds clean, with its files and the page's lib/", () => {
     for (const file of LIB_FILES)
       assert.ok(existsSync(join(out, "lib", file)), file);
   });
+});
+
+test("--static writes the entries into the published page, and only then", () => {
+  const page = readFileSync(join(ROOT, "website/gallery/index.html"), "utf8");
+  // The committed page carries no list: the grid's place is empty, so a
+  // local `make gallery` (whose --out IS the committed page) changes nothing.
+  assert.match(page, /<div id="gallery"><\/div>/);
+  const out = mkdtempSync(join(tmpdir(), "chiphippo-gallery-"));
+  try {
+    copyFileSync(join(ROOT, "website/gallery/index.html"), join(out, "index.html")); // prettier-ignore
+    const opts = { out, generated: "2026-10-31", appVersion: "9.9.9" };
+    buildGallery(opts);
+    assert.equal(readFileSync(join(out, "index.html"), "utf8"), page);
+
+    const { index } = buildGallery({ ...opts, staticPage: true });
+    const dom = new JSDOM(readFileSync(join(out, "index.html"), "utf8"));
+    const items = [...dom.window.document.querySelectorAll("#gallery .gallery-static li")]; // prettier-ignore
+    assert.equal(items.length, SEED.entries.length);
+    // In the index's order, each linking to its own address on the page.
+    assert.deepEqual(
+      items.map((li) => li.querySelector("a").getAttribute("href")),
+      index.entries.map((e) => `#${e.id}`),
+    );
+    const cpu = items.find((li) => li.textContent.includes("W65C02 Hello World computer")); // prettier-ignore
+    const seed = SEED.entries.find((e) => e.title === "W65C02 Hello World computer"); // prettier-ignore
+    assert.ok(cpu.textContent.includes(seed.description));
+    // Written again, it replaces the list rather than nesting a second.
+    buildGallery({ ...opts, staticPage: true });
+    const again = new JSDOM(readFileSync(join(out, "index.html"), "utf8"));
+    assert.equal(again.window.document.querySelectorAll(".gallery-static").length, 1); // prettier-ignore
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+  // A sharer's words are text, never markup.
+  const html = staticList([{ id: "x-1", title: "<b>A&B</b>", author: '"me"', description: "<script>", tags: ["a<b"] }]); // prettier-ignore
+  assert.doesNotMatch(html, /<b>|<script>/);
+  assert.match(html, /&lt;b&gt;A&amp;B&lt;\/b&gt;/);
+  // gallery.js clears the list before the view draws.
+  const script = readFileSync(join(ROOT, "website/gallery/gallery.js"), "utf8");
+  assert.match(script, /root\.replaceChildren\(\);[\s\S]*new GalleryView\(\{\s*root,/); // prettier-ignore
 });
 
 test("a seed naming a desktop no example has is reported, not built", () => {
@@ -324,7 +364,7 @@ test("the deploy builds the guide and the gallery from the release /desktop came
     /MARKED_DIR="\$PWD\/\.docs-deps\/node_modules" make -C "\$CODE" docs/,
   );
   assert.match(workflow, /require\('\.\/\$CODE\/src\/package-lock\.json'\)/);
-  assert.match(workflow, /node "\$CODE\/scripts\/build-gallery\.mjs" --strict/);
+  assert.match(workflow, /node "\$CODE\/scripts\/build-gallery\.mjs" --strict --static/); // prettier-ignore
   assert.match(workflow, /timeout \d+m node "\$CODE\/scripts\/render-gallery-thumbs\.mjs"/, "bounded: a wedged browser never holds the deploy"); // prettier-ignore
   assert.doesNotMatch(workflow, /node scripts\/build-gallery\.mjs/);
   assert.doesNotMatch(workflow, /\n\s+MARKED_DIR=\S+ make docs\n/);

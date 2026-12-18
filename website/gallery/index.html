@@ -20,6 +20,13 @@
   <meta property="og:title" content="Gallery — Chip Hippo" />
   <meta property="og:description" content="Circuits built in Chip Hippo — open one in your browser or download it." />
   <meta property="og:url" content="https://chiphippo.com/gallery/" />
+  <meta property="og:image" content="https://chiphippo.com/docs/images/overview.png" />
+  <meta property="og:image:width" content="2560" />
+  <meta property="og:image:height" content="1544" />
+  <meta property="og:image:alt" content="Chip Hippo's window: the parts tray beside a breadboard holding a 74LS161 4-bit counter, wired to a 5 V supply and a 2 Hz clock, with a row of LEDs on its outputs." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://chiphippo.com/docs/images/overview.png" />
+  <meta name="twitter:image:alt" content="Chip Hippo's window: the parts tray beside a breadboard holding a 74LS161 4-bit counter, wired to a 5 V supply and a 2 Hz clock, with a row of LEDs on its outputs." />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -151,6 +158,10 @@
     .gallery-action--quiet { margin-left: auto; background: none; border-color: transparent; color: var(--subtext); font-weight: 400; text-decoration: underline; }
     .gallery-action--quiet:hover { color: var(--text); text-decoration: underline; filter: none; }
     @media (max-width: 640px) { .gallery-detail { inset: 0; } }
+    /* The entries as the page carries them before gallery.js draws the grid. */
+    .gallery-static { list-style: none; color: var(--subtext); }
+    .gallery-static li { margin-bottom: 10px; }
+    .gallery-static em { color: var(--overlay-0); margin-left: 6px; }
   </style>
 </head>
 <body>

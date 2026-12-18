@@ -125,6 +125,20 @@ the repo, only the cropped PNGs.
   release notes are this commit's (main's list names every release). Main's Markdown
   reaches the site with the next release, not the next push — the committed
   `website/docs/` is still rebuilt by hand with `make docs` as before.
+- **What a page says about itself** (2026-12-18, `scripts/site-meta.mjs`, dependency-free
+  so `build-chips-page.mjs` can import it): a guide page's meta description is its OWN
+  opening paragraph (`describe` — whole sentences up to 160 characters, else words and an
+  ellipsis) and its share picture its own first screenshot (`firstImage` → `shareCard`,
+  the size read from the PNG); a page with no picture, chips.html and releases.html get
+  the SITE's card (`SHARE_IMAGE`, `overview.png` — Jason's pick), which
+  `website/index.html` and `website/gallery/index.html` write by hand and
+  `tests/website-nav.test.js` holds to the generated one (the home page's JSON-LD
+  `image`/`screenshot` too). `build-docs.mjs` also writes **`website/llms.txt`**
+  (llmstxt.org: what Chip Hippo is, then every page with its description) and lists
+  `/gallery/` in the sitemap; the deploy copies the release's `llms.txt` once a release
+  writes one. The home page's "What can you build?" section (`#builds`) names the
+  projects people search for (Ben Eater's 8-bit computer, a 6502 or Z80 computer, 555
+  circuits) — every part it names is in the catalog; keep it so.
 - **Supported chips** (`website/chips.html`) is GENERATED, not written:
   `scripts/build-chips-page.mjs` (plain Node, no `marked` — it must not import
   `build-docs.mjs`) projects `CHIP_DEFS` into seven sections, with ✦ wherever
