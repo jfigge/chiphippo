@@ -8,6 +8,10 @@
         {
           "hash": "5b8cfcc",
           "summary": "Improved search engine and AI meta"
+        },
+        {
+          "hash": "639b660",
+          "summary": "Added support for PDF and SVG exports - design idea by gudrbtngus"
         }
       ]
     },
