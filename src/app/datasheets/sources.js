@@ -500,18 +500,39 @@ const LIBRARIES = Object.freeze([
     },
   },
   {
-    id: "zilog",
-    name: "Zilog",
-    base: "https://www.zilog.com/docs/z80/",
+    id: "bitsavers",
+    name: "Bitsavers archive (UK Mirror Service)",
+    base: "https://ftp.mirrorservice.org/sites/www.bitsavers.org/components/zilog/z80/",
     // The Z80 family USER MANUAL rather than a data sheet — which is why the
     // file is named for a document number and not for a part. It is the right
     // document anyway: the pin descriptions, the CPU timing diagrams every
-    // M-cycle in sim/z80.js is transcribed from, and the whole instruction set,
-    // from the company that still publishes it. ~1.6 MB, the largest entry in
-    // this table by a wide margin, so it is also the one most likely to report
-    // a timeout on a slow link (download.js gives each request 45 s).
+    // M-cycle in sim/z80.js is transcribed from, and the whole instruction
+    // set. ~1.9 MB, the largest entry in this table by a wide margin, so it is
+    // also the one most likely to report a timeout on a slow link
+    // (download.js gives each request 45 s).
+    //
+    // A NON-VENDOR HOST since 2026-12-18, when Zilog's own stopped serving it:
+    // zilog.com now redirects every path — `docs/z80/um0080.pdf`, the
+    // `ps0178.pdf` product specification, the bare domain — to
+    // littelfuse.com/zilog (Littelfuse own Zilog, and the Z80 itself went end
+    // of life in 2024), and littelfuse.com answers a program with a 403. So
+    // this is Bitsavers' copy of the same Zilog document, on the University of
+    // Kent's mirror of it — bitsavers.org itself refuses a program too, and
+    // z80.info, the other long-lived home of it, serves http only, which the
+    // downloader will not fetch.
+    //
+    // Verified by reading the file: Zilog's "Z80 Family CPU User Manual",
+    // UM008004-1204 (December 2004, 308 pages, a text layer), whose Figure 3,
+    // "Z80 I/O Pin Configuration", is the catalog def pin for pin — A11–A15
+    // on 1–5, CLK 6, D4 7, D3 8, D5 9, D6 10, +5V 11, D2 12, D7 13, D0 14,
+    // D1 15, INT 16, NMI 17, HALT 18, MREQ 19, IORQ 20, RD 21, WR 22,
+    // BUSACK 23, WAIT 24, BUSRQ 25, RESET 26, M1 27, RFSH 28, GND 29,
+    // A0–A10 on 30–40. It is an EARLIER revision than the UM008011-0816 Zilog
+    // last served (that one answers at z80.mirrors.tinycomputers.io, one
+    // person's snapshot of z80.info); the institutional mirror is the one
+    // expected to be there next year.
     parts: {
-      Z80A: "um0080.pdf",
+      Z80A: "UM008004-1204_Z80_Family_CPU_User_Manual_2004.pdf",
     },
   },
 ]);

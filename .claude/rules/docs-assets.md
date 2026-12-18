@@ -173,9 +173,12 @@ find or name.
   is **ONE BLOCK PER LIBRARY**, each owning its `base` with its parts' paths RELATIVE to it
   — that is the whole extensibility story: a part whose datasheet lives on another host is
   a line in a new block, never a special case in the downloader. A block need not hold a
-  DATASHEET: Zilog's entry is the Z80 family USER MANUAL (`um0080.pdf`, ~1.6 MB), which is
+  DATASHEET: the Z80A's entry is Zilog's Z80 family USER MANUAL (UM0080, ~1.9 MB), which is
   why it is named for a document number and why it is the one entry most likely to time out
-  (45 s per request).
+  (45 s per request). It is on the `bitsavers` block (the University of Kent's mirror,
+  `ftp.mirrorservice.org/sites/www.bitsavers.org/…`) since 2026-12-18: zilog.com redirects
+  every path to littelfuse.com, which answers a program with a 403, bitsavers.org itself
+  does too, and z80.info is http-only (the downloader fetches https alone).
 - Vendor naming bites both ways and both are in the table: TI files a sheet under the
   DEVICE it was written around, so the revision suffix is part of the name ('73A, '107A,
   '257B) and the '01 lives under its 54-series sibling; Microchip's `docNNNN` numbers say
@@ -188,9 +191,9 @@ find or name.
   and some vendor front-ends sit behind bot protection and return a 403, or an HTML
   challenge with status 200, so `ww1.microchip.com` is used and not the
   `www…/content/dam/…` path the site itself links. Every block is a manufacturer's own file
-  server bar three — the '83's, '189's and '573's archive, the '533's Rochester sheet and the
-  CD4528B's HGSEMI sheet, both on LCSC's asset hosts — the links expected to rot, which
-  the run reports by name rather than hiding. (The '189, 2026-12-18: TI publishes none, and
+  server bar four — the '83's, '189's and '573's archive, the '533's Rochester sheet and the
+  CD4528B's HGSEMI sheet, both on LCSC's asset hosts, and the Z80A's Bitsavers mirror — the
+  links expected to rot, which the run reports by name rather than hiding. (The '189, 2026-12-18: TI publishes none, and
   the easy find — the 74F189 Ben Eater's kit links — is another family, declined as the
   '573's ALS/HC/F sheets were; the archive holds Fairchild's 54LS/74LS189 data-book pages.) The one entry whose KEY is not its part number is
   `AS6C1024` (Alliance Memory call it the AS6C1008): the sheet is right, the catalog id is
