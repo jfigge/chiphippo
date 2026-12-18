@@ -2,6 +2,16 @@
   "repo": "jfigge/chiphippo",
   "releases": [
     {
+      "version": "1.5.10",
+      "date": "2026-12-18",
+      "commits": [
+        {
+          "hash": "5b8cfcc",
+          "summary": "Improved search engine and AI meta"
+        }
+      ]
+    },
+    {
       "version": "1.5.9",
       "date": "2026-12-18",
       "commits": [
