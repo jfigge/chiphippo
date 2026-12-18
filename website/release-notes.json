@@ -2,6 +2,20 @@
   "repo": "jfigge/chiphippo",
   "releases": [
     {
+      "version": "1.5.9",
+      "date": "2026-12-18",
+      "commits": [
+        {
+          "hash": "ed290eb",
+          "summary": "Added SN74LS189 memory chip for Paul"
+        },
+        {
+          "hash": "d04e3ea",
+          "summary": "Replaced the Z80 datasheet source download link"
+        }
+      ]
+    },
+    {
       "version": "1.5.8",
       "date": "2026-11-30",
       "commits": [
