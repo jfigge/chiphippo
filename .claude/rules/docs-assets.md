@@ -38,6 +38,11 @@ generator existed and never cropped well enough to ship (vendors lay pages out
 differently, some diagrams sit on page 2 or behind a cover); the source PDFs are not in
 the repo, only the cropped PNGs.
 
+- **A crop may be COMPOSED of regions from more than one page** — the 74LS189's is its
+  connection diagram (page 1) beside the function table and logic diagram (page 2), the
+  three regions Jason picked (2026-12-18). Cut with `pdftoppm -r 300 -gray -x -y -W -H`
+  per region (it crops as it renders; no ImageMagick or PIL on this machine) and joined
+  on white by a throwaway stdlib script. Cut BELOW an archive's watermark, never over it.
 - **A crop is named by the CATALOG, not by the id** — `catalog/index.js`'s
   **`datasheetCrop(def)`** is the one place that rule lives. A DIP part's sheet IS its
   id; anything else must NAME its sheet with a **`datasheet`** field (most discretes
@@ -183,9 +188,11 @@ find or name.
   and some vendor front-ends sit behind bot protection and return a 403, or an HTML
   challenge with status 200, so `ww1.microchip.com` is used and not the
   `www…/content/dam/…` path the site itself links. Every block is a manufacturer's own file
-  server bar three — the '83's and '573's archive, the '533's Rochester sheet and the
+  server bar three — the '83's, '189's and '573's archive, the '533's Rochester sheet and the
   CD4528B's HGSEMI sheet, both on LCSC's asset hosts — the links expected to rot, which
-  the run reports by name rather than hiding. The one entry whose KEY is not its part number is
+  the run reports by name rather than hiding. (The '189, 2026-12-18: TI publishes none, and
+  the easy find — the 74F189 Ben Eater's kit links — is another family, declined as the
+  '573's ALS/HC/F sheets were; the archive holds Fairchild's 54LS/74LS189 data-book pages.) The one entry whose KEY is not its part number is
   `AS6C1024` (Alliance Memory call it the AS6C1008): the sheet is right, the catalog id is
   what is off, and a ref is stamped into saved documents, so correcting it is a migration
   rather than a rename.

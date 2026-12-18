@@ -432,13 +432,21 @@ export function shiftPiso(m) {
  *
  * @param {object} m
  * @param {number} m.size   addressable locations (a power of two = 2**addr.length)
- * @param {number} m.width  data-bus width in bits (8 or 16)
+ * @param {number} m.width  data-bus width in bits (4, 8 or 16)
  * @param {number[]} m.addr address pins, LSB first (length = log2(size))
  * @param {number[]} m.data data pins, LSB first (length = width)
  * @param {number} m.ceN    active-low chip-enable pin
- * @param {number} m.oeN    active-low output-enable pin
+ * @param {number} [m.oeN]  active-low output-enable pin — OMIT for a part
+ *   with none (the 74LS189: its outputs are gated on chip select alone)
  * @param {number} [m.weN]  active-low write-enable pin — OMIT for a read-only ROM
  * @param {number} [m.ce2]  optional active-HIGH second chip-enable (some SRAMs)
+ * @param {number[]} [m.din]  separate data-INPUT pins, LSB first (length =
+ *   width) — a part whose data goes in on pins of its own (the 74LS189's
+ *   D1–D4) and comes out on `data`, which it then only ever drives. Omitted,
+ *   `data` is the shared bus a write reads and a read drives.
+ * @param {boolean} [m.invert]  true for a part whose outputs are the
+ *   COMPLEMENT of the stored word (the 74LS189). The image always holds the
+ *   word as it was written.
  * @param {boolean} [m.volatile]  true for SRAM — the contents are lost at power-
  *   off, so the chip is NEVER file-backed (run-volatile only). A non-volatile
  *   chip (ROM/EPROM/EEPROM) is file-backed and, in this app, read-only (the
@@ -452,7 +460,11 @@ export function memUnit(m) {
   const selected = (ins) =>
     ins.get(m.ceN) === L && (m.ce2 == null || ins.get(m.ce2) === H);
   const writing = (ins) => m.weN != null && ins.get(m.weN) === L;
+  // A part with no OE pin drives whenever it is selected and not writing.
+  const outputEnabled = (ins) => m.oeN == null || ins.get(m.oeN) === L;
   const address = (ins) => readBus(m.addr, ins) & mask;
+  // Where a write's word is read: the part's own data inputs, else the bus.
+  const dataIn = m.din ?? m.data;
 
   return {
     memory: {
@@ -461,9 +473,11 @@ export function memUnit(m) {
       addr: m.addr,
       data: m.data,
       ceN: m.ceN,
-      oeN: m.oeN,
+      oeN: m.oeN ?? null,
       weN: m.weN ?? null,
       ce2: m.ce2 ?? null,
+      din: m.din ?? null,
+      invert: m.invert === true,
       volatile: m.volatile === true,
       initial: m.initial ?? null,
     },
@@ -471,15 +485,16 @@ export function memUnit(m) {
     read(ins, image) {
       // Float unless selected, output-enabled, and not mid-write (so an
       // external writer owns the bus during a write cycle).
-      const drive = selected(ins) && ins.get(m.oeN) === L && !writing(ins);
+      const drive = selected(ins) && outputEnabled(ins) && !writing(ins);
       if (!drive) return new Map(m.data.map((pin) => [pin, Z]));
-      const word = image ? (image[address(ins)] ?? 0) : 0;
+      const stored = image ? (image[address(ins)] ?? 0) : 0;
+      const word = m.invert === true ? ~stored & wordMask : stored;
       return new Map(m.data.map((pin, i) => [pin, (word >> i) & 1 ? H : L]));
     },
     /** The write op to apply after this tick, or null (idle / read-only). */
     write(ins) {
       if (!writing(ins) || !selected(ins)) return null;
-      return { addr: address(ins), value: readBus(m.data, ins) & wordMask };
+      return { addr: address(ins), value: readBus(dataIn, ins) & wordMask };
     },
   };
 }

@@ -1,8 +1,9 @@
 # Memory Chips & the Inspector
 
 Chip Hippo's memory catalog covers both sides of the RAM/ROM divide: address
-an 8K/32K/128K SRAM for scratch storage that behaves exactly like real
-silicon (it forgets everything at power-off), or a ROM/EPROM/EEPROM that
+an 8K/32K/128K SRAM — or the little 16×4 `74LS189` — for scratch storage that
+behaves exactly like real silicon (it forgets everything at power-off), or a
+ROM/EPROM/EEPROM that
 holds a real byte image between runs — the same image, opened in a floating
 **inspector**, that you can browse, hand-edit, and program from a file. This
 page covers what each kind actually stores, how to get data into a ROM, and
@@ -13,11 +14,13 @@ how the inspector works.
 Every memory chip in the catalog is one of two kinds, and the difference
 matters more than the pinout:
 
-- **Volatile (SRAM)** — `ram-8k`, `HM62256` (32K×8), `AS6C1024` (128K×8).
-  Contents live only for the current run: they start as random noise every
-  time you press **Run**, whatever the circuit writes stays readable until
-  you **Stop**, and then it's gone. Nothing is ever saved to disk for these
-  parts — there's no image to lose, because there was never a file.
+- **Volatile (SRAM)** — `ram-8k`, `HM62256` (32K×8), `AS6C1024` (128K×8) and
+  the `74LS189` (16×4, [below](#the-74ls189)).
+  Contents live only for the current run: they start cleared, every word
+  zero, each time you press **Run**, whatever the circuit writes stays
+  readable until you **Stop**, and then it's gone. Nothing is ever saved to
+  disk for these parts — there's no image to lose, because there was never a
+  file.
 - **Non-volatile (ROM/EPROM/EEPROM)** — `rom-8k`, `28C16` (2K×8 EEPROM),
   `AT28C256` (32K×8 EEPROM, pin-for-pin with the `HM62256`, so one socket
   takes either), `AM27C1024` (64K×16 EPROM). These chips hold a real byte image that
@@ -35,6 +38,38 @@ says which kind it is, and its behavior — read timing, chip-enable/output-
 enable pins, address/data bus width — is otherwise ordinary combinational
 logic. See [The Chip Library](chip-library.md) for the full catalog and
 the pin-assignments window.
+
+## The 74LS189
+
+The `74LS189` is the small TTL RAM: 16 words of 4 bits in a 16-pin DIP, the
+part a breadboard computer's memory is usually built from. It is wired
+differently from every other memory here, in three ways:
+
+- **Data goes in and comes out on different pins.** The word to store is put
+  on the data inputs `D1`–`D4`; the word read comes out on `Ō1`–`Ō4`. There is
+  no shared data bus to turn around.
+- **The outputs are inverted.** A read gives the *complement* of what was
+  stored: write `1010` and you read `0101`. Put an inverter (a `74LS04`) on
+  each output to get the stored word back — or store the complement to begin
+  with. A word never written holds zero, so it reads as all HIGH.
+- **There is no output enable.** Chip select `CS` and write enable `WE`, both
+  active LOW, decide everything:
+
+| `CS` | `WE` | Operation | Outputs |
+| --- | --- | --- | --- |
+| LOW | LOW | Write the word on `D1`–`D4` | High impedance |
+| LOW | HIGH | Read the addressed word | Complement of the stored word |
+| HIGH | either | Inhibit | High impedance |
+
+The outputs are tri-state, so two `74LS189`s can share four output lines as
+long as only one is selected at a time. The write is level-sensitive: for as
+long as `CS` and `WE` are both LOW the addressed word follows the data
+inputs, so hold the address and data steady and pulse `WE`.
+
+Its [inspector](#the-memory-inspector) shows the sixteen words **as stored**
+(`00`–`0F`), not as they come out of the pins. Unlike the rest of the Memory
+group it is a 74LS part: it wants 5 V, and a parts palette set to CD4000 only
+leaves it out.
 
 ## Programming a ROM
 

@@ -95,8 +95,9 @@ kbd{font-family:inherit;font-size:.8em;background:var(--surface-0);border:1px so
     <main class="content">
 <h1>Memory Chips &amp; the Inspector</h1>
 <p>Chip Hippo&#39;s memory catalog covers both sides of the RAM/ROM divide: address
-an 8K/32K/128K SRAM for scratch storage that behaves exactly like real
-silicon (it forgets everything at power-off), or a ROM/EPROM/EEPROM that
+an 8K/32K/128K SRAM — or the little 16×4 <code>74LS189</code> — for scratch storage that
+behaves exactly like real silicon (it forgets everything at power-off), or a
+ROM/EPROM/EEPROM that
 holds a real byte image between runs — the same image, opened in a floating
 <strong>inspector</strong>, that you can browse, hand-edit, and program from a file. This
 page covers what each kind actually stores, how to get data into a ROM, and
@@ -105,11 +106,13 @@ how the inspector works.</p>
 <p>Every memory chip in the catalog is one of two kinds, and the difference
 matters more than the pinout:</p>
 <ul>
-<li><strong>Volatile (SRAM)</strong> — <code>ram-8k</code>, <code>HM62256</code> (32K×8), <code>AS6C1024</code> (128K×8).
-Contents live only for the current run: they start as random noise every
-time you press <strong>Run</strong>, whatever the circuit writes stays readable until
-you <strong>Stop</strong>, and then it&#39;s gone. Nothing is ever saved to disk for these
-parts — there&#39;s no image to lose, because there was never a file.</li>
+<li><strong>Volatile (SRAM)</strong> — <code>ram-8k</code>, <code>HM62256</code> (32K×8), <code>AS6C1024</code> (128K×8) and
+the <code>74LS189</code> (16×4, <a href="#the-74ls189">below</a>).
+Contents live only for the current run: they start cleared, every word
+zero, each time you press <strong>Run</strong>, whatever the circuit writes stays
+readable until you <strong>Stop</strong>, and then it&#39;s gone. Nothing is ever saved to
+disk for these parts — there&#39;s no image to lose, because there was never a
+file.</li>
 <li><strong>Non-volatile (ROM/EPROM/EEPROM)</strong> — <code>rom-8k</code>, <code>28C16</code> (2K×8 EEPROM),
 <code>AT28C256</code> (32K×8 EEPROM, pin-for-pin with the <code>HM62256</code>, so one socket
 takes either), <code>AM27C1024</code> (64K×16 EPROM). These chips hold a real byte image that
@@ -127,6 +130,57 @@ says which kind it is, and its behavior — read timing, chip-enable/output-
 enable pins, address/data bus width — is otherwise ordinary combinational
 logic. See <a href="chip-library.html">The Chip Library</a> for the full catalog and
 the pin-assignments window.</p>
+<h2 id="the-74ls189">The 74LS189</h2>
+<p>The <code>74LS189</code> is the small TTL RAM: 16 words of 4 bits in a 16-pin DIP, the
+part a breadboard computer&#39;s memory is usually built from. It is wired
+differently from every other memory here, in three ways:</p>
+<ul>
+<li><strong>Data goes in and comes out on different pins.</strong> The word to store is put
+on the data inputs <code>D1</code>–<code>D4</code>; the word read comes out on <code>Ō1</code>–<code>Ō4</code>. There is
+no shared data bus to turn around.</li>
+<li><strong>The outputs are inverted.</strong> A read gives the <em>complement</em> of what was
+stored: write <code>1010</code> and you read <code>0101</code>. Put an inverter (a <code>74LS04</code>) on
+each output to get the stored word back — or store the complement to begin
+with. A word never written holds zero, so it reads as all HIGH.</li>
+<li><strong>There is no output enable.</strong> Chip select <code>CS</code> and write enable <code>WE</code>, both
+active LOW, decide everything:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>CS</code></th>
+<th><code>WE</code></th>
+<th>Operation</th>
+<th>Outputs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LOW</td>
+<td>LOW</td>
+<td>Write the word on <code>D1</code>–<code>D4</code></td>
+<td>High impedance</td>
+</tr>
+<tr>
+<td>LOW</td>
+<td>HIGH</td>
+<td>Read the addressed word</td>
+<td>Complement of the stored word</td>
+</tr>
+<tr>
+<td>HIGH</td>
+<td>either</td>
+<td>Inhibit</td>
+<td>High impedance</td>
+</tr>
+</tbody></table>
+<p>The outputs are tri-state, so two <code>74LS189</code>s can share four output lines as
+long as only one is selected at a time. The write is level-sensitive: for as
+long as <code>CS</code> and <code>WE</code> are both LOW the addressed word follows the data
+inputs, so hold the address and data steady and pulse <code>WE</code>.</p>
+<p>Its <a href="#the-memory-inspector">inspector</a> shows the sixteen words <strong>as stored</strong>
+(<code>00</code>–<code>0F</code>), not as they come out of the pins. Unlike the rest of the Memory
+group it is a 74LS part: it wants 5 V, and a parts palette set to CD4000 only
+leaves it out.</p>
 <h2 id="programming-a-rom">Programming a ROM</h2>
 <p>The circuit itself can never write a non-volatile chip. An EEPROM or EPROM&#39;s
 real write cycle isn&#39;t something the simulator drives — Chip Hippo treats

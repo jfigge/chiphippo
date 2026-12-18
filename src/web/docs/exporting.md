@@ -282,7 +282,8 @@ Digital is a logic simulator, so some parts have to be exported as what they
   come across **apart** — the report says so; join them in Digital if you
   need them joined.
 - Memory chips, because their contents are stored in files the export doesn't
-  carry.
+  carry. The one that does come across is the 74LS189, a RAM with no file,
+  which Digital's library has as its 74189.
 - The processors and their peripheral chips (W65C02, Z80, W65C21, W65C22).
 - The character LCD modules.
 - Arduino Output and Input elements.

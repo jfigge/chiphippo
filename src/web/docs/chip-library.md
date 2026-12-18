@@ -17,7 +17,9 @@ shows: **74LS** (the default), **CD4000**, or **Both**. With one family, the
 CHIPS folder is the familiar list of function groups — NAND, NOR, Flip-flop…
 — holding that family's chips. With **Both**, CHIPS gains a `74LS` folder and
 a `CD4000` folder, each holding its own function groups. The memory, interface
-and processor chips belong to no family and are there in every mode.
+and processor chips belong to no family and are there in every mode — except
+the `74LS189` RAM, a 74LS part in the Memory group, which a CD4000-only
+palette leaves out.
 
 It only filters the palette. A project's chips always load and run, whatever
 is chosen, and a family the open project uses is shown anyway — so you can add
@@ -668,7 +670,8 @@ does not carry them.
 
 The **Memory** group carries the address-indexed parts: a couple of generic
 teaching ROM/SRAM chips plus real-shaped EEPROM/EPROM/SRAM parts on wider DIP
-packages. Reads and writes are wired up the same way as every other chip in
+packages, and the `74LS189` — the 16-word × 4-bit TTL RAM in a 16-pin DIP,
+with separate data inputs and inverted tri-state outputs. Reads and writes are wired up the same way as every other chip in
 the catalog, but a non-volatile chip's contents live in a real file on disk
 and are programmed through a dedicated in-app tool rather than by the circuit
 itself. See [Memory Chips & the Inspector](memory.md) for the full story —

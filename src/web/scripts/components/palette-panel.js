@@ -38,7 +38,8 @@
 // holding the same function groups for its own parts. A family the open
 // PROJECT uses is always shown (as if Combined), so a CD4000 project opened in
 // 74LS mode still offers the parts on its desk. The family-less chip groups
-// (Interface, PROCESSOR) and Memory show in every mode.
+// (Interface, PROCESSOR) and Memory show in every mode — Memory less its one
+// part with a family, the 74LS189, which a CD4000-only tray leaves out.
 //
 // Its WIDTH is the user's: the tray's right edge is a drag handle, exactly as
 // the analyzer's top edge is, and the width it is left at is persisted
@@ -754,9 +755,17 @@ export class PalettePanel {
     for (const entry of groups.values()) {
       if (isComponentGroup(entry.group, entry.members)) {
         componentGroups.push(entry);
-      } else if (entry.group === MEMORY_GROUP) memoryMembers = entry.members;
-      else chipGroups.push(entry);
+      } else if (entry.group === MEMORY_GROUP) {
+        // ONE Memory group whatever the tray shows: with two families up the
+        // 74LS189 arrives under a key of its own (`74LS/Memory`), and it
+        // belongs beside the family-less memories, not instead of them.
+        (memoryMembers ??= []).push(...entry.members);
+      } else chipGroups.push(entry);
     }
+    // In catalog order, so the group reads the same in every mode.
+    memoryMembers?.sort(
+      (a, b) => PALETTE_DEFS.indexOf(a) - PALETTE_DEFS.indexOf(b),
+    );
     componentGroups.sort(
       (a, b) =>
         COMPONENT_ORDER.indexOf(a.group) - COMPONENT_ORDER.indexOf(b.group),

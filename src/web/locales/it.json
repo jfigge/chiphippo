@@ -714,6 +714,9 @@
     "74LS92": {
       "title": "Contatore asincrono ÷12"
     },
+    "74LS189": {
+      "title": "RAM statica 16×4, invertente, tri-state"
+    },
     "rom-8k": {
       "title": "ROM 8K×8"
     },

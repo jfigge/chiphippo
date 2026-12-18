@@ -329,7 +329,7 @@ const LIBRARIES = Object.freeze([
     name: "Datasheet4U archive",
     base: "https://datasheet4u.com/pdf/",
     // A NON-VENDOR HOST, and only for parts no vendor publishes any more.
-    // Both blocks below are the same story: the maker's TTL line was sold on,
+    // All three parts below are the same story: the maker's TTL line was sold on,
     // and the buyer serves an HTML product page rather than the PDF (Motorola
     // → ON Semi for the '83, Fairchild → onsemi for the '573), while TI
     // documents only the parts that replaced them — the '283, and the '573 in
@@ -356,6 +356,25 @@ const LIBRARIES = Object.freeze([
       // only the ALS/HC/F versions exist there. Futurlec serves a
       // byte-identical copy, Jameco 403s a program, so the archive it is.
       "74LS573": "375668/74LS573.pdf",
+      // The '189's position is the '83's again: nobody who made the LS part
+      // publishes it. TI's `symlink/` has no sn74ls189a, sn74ls189, sn7489 or
+      // sn74s189 (each answers with TI's not-found page), USC's library has
+      // none, and Fairchild's TTL line went to onsemi. The sheet that IS
+      // easy to find — the 74F189, which Ben Eater's kit links — is a
+      // different family with the same pinout, declined here as the '573's
+      // ALS/HC/F sheets were.
+      //
+      // Verified by RENDERING all three pages (a 300-dpi scan with no
+      // extractable text): Fairchild's data-book pages 4-277…279, "54S/74S189
+      // · 54LS/74LS189, 64-Bit Random Access Memory (With 3-State Outputs)",
+      // ordering code 74LS189PC for the plastic DIP, and the connection
+      // diagram the catalog def is drawn from pin for pin — A0 1, CS 2, WE 3,
+      // D1 4, O1 5, D2 6, O2 7, GND 8, O3 9, D3 10, O4 11, D4 12, A3 13,
+      // A2 14, A1 15, VCC 16 — with the function table (write: high
+      // impedance; read: complement of stored data; inhibit: high impedance)
+      // the part's `memUnit` data states. The pinout window's crop
+      // (web/datasheets/74LS189.png) is cut from this same file.
+      "74LS189": "614430/74LS189.pdf",
     },
   },
   {

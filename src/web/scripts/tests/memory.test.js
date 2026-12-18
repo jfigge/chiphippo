@@ -157,3 +157,68 @@ test("address decode wraps within the array (masked to size)", () => {
   const out = tiny.read(ins({ 1: H, 4: L, 5: L }), [1]); // image[0] = 1
   assert.equal(out.get(3), H); // addr H → &(size-1)=&0 → 0 → image[0] bit0 = 1
 });
+
+// ── Separate data inputs, complemented outputs, no OE (the 74LS189's shape) ──
+
+// addr A0=1 A1=2 · data IN D0..3 = 3..6 · data OUT 7..10 · CS̅=11 · WE̅=12
+const SPLIT = { size: 4, width: 4, addr: [1, 2], data: [7, 8, 9, 10] };
+const split = memUnit({
+  ...SPLIT,
+  din: [3, 4, 5, 6],
+  ceN: 11,
+  weN: 12,
+  invert: true,
+});
+
+test("memUnit: `din`, `invert` and a missing OE are in the config, off by default", () => {
+  const cfg = memoryConfig({ logic: split });
+  assert.deepEqual(cfg.din, [3, 4, 5, 6]);
+  assert.equal(cfg.invert, true);
+  assert.equal(cfg.oeN, null);
+  const plain = memoryConfig({ logic: ram });
+  assert.equal(plain.din, null);
+  assert.equal(plain.invert, false);
+  assert.equal(plain.oeN, 12);
+});
+
+test("write: a part with data inputs of its own reports THEIR word, not the outputs'", () => {
+  // addr 2; data in = 0b0110; the output pins carry something else entirely.
+  const op = split.write(
+    ins({ 1: L, 2: H, 3: L, 4: H, 5: H, 6: L, 7: H, 8: H, 9: H, 10: H, 11: L, 12: L }), // prettier-ignore
+  );
+  assert.deepEqual(op, { addr: 2, value: 0b0110 });
+});
+
+test("read: `invert` drives the complement of the stored word, within the width", () => {
+  const image = [0b0000, 0b1111, 0b0110, 0b1000];
+  const read = (a0, a1) =>
+    dataWord(
+      split.read(ins({ 1: a0, 2: a1, 11: L, 12: H }), image),
+      SPLIT.data,
+    );
+  assert.equal(read(L, L), 0b1111);
+  assert.equal(read(H, L), 0b0000);
+  assert.equal(read(L, H), 0b1001);
+  assert.equal(read(H, H), 0b0111);
+  // A missing image reads as zeros — complemented, all HIGH.
+  assert.equal(
+    dataWord(split.read(ins({ 1: L, 2: L, 11: L, 12: H }), undefined), SPLIT.data), // prettier-ignore
+    0b1111,
+  );
+});
+
+test("read: with no OE pin the outputs follow chip select alone, and float while writing", () => {
+  const image = [0b0101, 0, 0, 0];
+  const on = split.read(ins({ 1: L, 2: L, 11: L, 12: H }), image);
+  assert.ok([...on.values()].every((lv) => lv === H || lv === L));
+  for (const lv of split
+    .read(ins({ 1: L, 2: L, 11: H, 12: H }), image)
+    .values()) {
+    assert.equal(lv, Z, "deselected");
+  }
+  for (const lv of split
+    .read(ins({ 1: L, 2: L, 11: L, 12: L }), image)
+    .values()) {
+    assert.equal(lv, Z, "writing");
+  }
+});

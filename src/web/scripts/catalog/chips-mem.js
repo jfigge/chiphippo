@@ -32,6 +32,15 @@
 // These are 600-mil packages (footprints.js `body: 600`), and a part placed now
 // seats at that true width: rows d and h, six pitches across, its body over rows
 // e–g. One saved before wide seating keeps the e/f seat it was given.
+//
+// The one exception to all three paragraphs is the 74LS189, the small TTL RAM:
+// a 300-mil DIP-16 whose data goes IN on pins of its own (`din`) and comes out
+// COMPLEMENTED (`invert`) on output-only pins, with no OE pin at all. It is
+// still nothing but `memUnit` data. It is also the one memory with a FAMILY
+// (`family: "74LS"`, stated on the def since catalog/index.js stamps none on
+// this module): it is an LS part, so it takes the LS output stage and input
+// clamps under Spice Lite and leaves a CD4000-only tray with the other 74LS
+// parts.
 
 import { memUnit } from "../sim/sequential.js";
 import { input, output, io, nc, gnd, vcc } from "./pin-builders.js";
@@ -161,6 +170,61 @@ export const CHIPS_MEM = Object.freeze([
     ],
   },
   // ── Real parts (datasheet-exact pinouts) ────────────────────────────────────
+  {
+    // Fairchild's 54S/74S189 · 54LS/74LS189 sheet (the TTL data book's pages
+    // 4-277…279, the file app/datasheets/sources.js fetches): its connection
+    // diagram "Pinout A" and its pin names, less the bar on the active-LOW CS
+    // and WE as everywhere else here. Its function table is the whole part —
+    // CS L · WE L writes (outputs high impedance), CS L · WE H reads the
+    // COMPLEMENT of the stored word, CS H inhibits (high impedance) — and is
+    // what `din`/`invert` and the missing `oeN` say to `memUnit`.
+    id: "74LS189",
+    family: "74LS",
+    title: "16×4 static RAM, inverting tri-state",
+    blurb:
+      "64-bit RAM, 16 words of 4 bits, with separate data inputs (D1–D4) and " +
+      "inverting 3-state outputs (Ō1–Ō4): while CS is low a low WE writes the " +
+      "word on the data inputs, and a high WE reads the addressed word out " +
+      "COMPLEMENTED. The outputs float (high-Z) while writing or deselected. " +
+      "Contents reset on Run.",
+    group: "Memory",
+    package: "DIP-16",
+    pins: [
+      input(1, "A0"),
+      input(2, "CS"),
+      input(3, "WE"),
+      input(4, "D1"),
+      output(5, "Ō1"),
+      input(6, "D2"),
+      output(7, "Ō2"),
+      gnd(8),
+      output(9, "Ō3"),
+      input(10, "D3"),
+      output(11, "Ō4"),
+      input(12, "D4"),
+      input(13, "A3"),
+      input(14, "A2"),
+      input(15, "A1"),
+      vcc(16),
+    ],
+    logic: memUnit({
+      size: 16,
+      width: 4,
+      // LSB-first: A0 is pin 1, A1–A3 run UP the other side from pin 15.
+      addr: [1, 15, 14, 13],
+      data: [5, 7, 9, 11], // Ō1…Ō4 — driven, never read
+      din: [4, 6, 10, 12], // D1…D4
+      ceN: 2,
+      weN: 3,
+      invert: true,
+      volatile: true, // SRAM — lost at power-off, never file-backed
+    }),
+    pinGroups: [
+      { name: "A", pins: [1, 15, 14, 13], dir: "in" },
+      { name: "D", pins: [4, 6, 10, 12], dir: "in" },
+      { name: "O", pins: [5, 7, 9, 11], dir: "out" },
+    ],
+  },
   {
     id: "28C16",
     title: "2K×8 EEPROM",

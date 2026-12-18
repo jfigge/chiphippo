@@ -714,6 +714,9 @@
     "74LS92": {
       "title": "Contador asíncrono ÷12"
     },
+    "74LS189": {
+      "title": "RAM estática de 16×4, inversora, triestado"
+    },
     "rom-8k": {
       "title": "ROM de 8K×8"
     },

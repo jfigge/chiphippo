@@ -109,6 +109,8 @@ const LS_WAVE = [
   "74LS595",
   "74LS90",
   "74LS92",
+  // A memory, but an LS one: the one `memUnit` part that carries a family.
+  "74LS189",
 ];
 // The memory wave (Feature 170): ROM / SRAM / EEPROM on the wide DIP packages.
 const MEM_WAVE = [
@@ -304,7 +306,7 @@ for (const def of CHIP_DEFS) {
       const cfg = memoryConfig(def);
       assert.equal(cfg.size, 2 ** cfg.addr.length, `${def.id} size↔addr width`);
       assert.equal(cfg.data.length, cfg.width, `${def.id} data width`);
-      assert.ok(cfg.width === 8 || cfg.width === 16, `${def.id} width 8/16`);
+      assert.ok([4, 8, 16].includes(cfg.width), `${def.id} width 4/8/16`);
       const pinName = new Map(def.pins.map((p) => [p.n, p.name]));
       for (const p of cfg.addr) {
         assert.equal(pinRole.get(p), "input", `${def.id} addr pin ${p}`);
@@ -315,21 +317,34 @@ for (const def of CHIP_DEFS) {
       cfg.addr.forEach((p, i) => {
         assert.equal(pinName.get(p), `A${i}`, `${def.id} addr[${i}] → A${i}`);
       });
-      // Likewise the data bus, bit i on the pin named `Q<i>` or `DQ<i>`.
+      // Likewise the data bus, bit i on the pin named `Q<i>` or `DQ<i>` — or,
+      // on a part whose sheet numbers its data from ONE and bars its inverted
+      // outputs (the 74LS189: D1–D4 in, Ō1–Ō4 out), `Ō<i+1>` and `D<i+1>`.
+      const split = cfg.din != null;
       cfg.data.forEach((p, i) => {
+        const names = split ? [`O\u0304${i + 1}`] : [`Q${i}`, `DQ${i}`];
         assert.ok(
-          pinName.get(p) === `Q${i}` || pinName.get(p) === `DQ${i}`,
-          `${def.id} data[${i}] → Q${i}/DQ${i} (got ${pinName.get(p)})`,
+          names.includes(pinName.get(p)),
+          `${def.id} data[${i}] → ${names.join("/")} (got ${pinName.get(p)})`,
         );
       });
+      if (split) {
+        assert.equal(cfg.din.length, cfg.width, `${def.id} data-input width`);
+        assert.ok(cfg.weN != null, `${def.id}: data inputs need a WE`);
+        cfg.din.forEach((p, i) => {
+          assert.equal(pinRole.get(p), "input", `${def.id} data-in pin ${p}`);
+          assert.equal(pinName.get(p), `D${i + 1}`, `${def.id} din[${i}]`);
+        });
+      }
       for (const p of [cfg.ceN, cfg.oeN, cfg.weN, cfg.ce2].filter(
         (x) => x != null,
       )) {
         assert.equal(pinRole.get(p), "input", `${def.id} control pin ${p}`);
       }
       // A writable part (has WE) uses bidirectional `io` data pins; a read-only
-      // ROM (no WE) drives output-only data pins.
-      const dataRole = cfg.weN != null ? "io" : "output";
+      // ROM (no WE) drives output-only data pins — and so does a writable part
+      // whose data goes in on pins of its own.
+      const dataRole = cfg.weN != null && !split ? "io" : "output";
       for (const p of cfg.data) {
         assert.equal(pinRole.get(p), dataRole, `${def.id} data pin ${p}`);
       }

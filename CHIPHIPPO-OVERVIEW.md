@@ -433,8 +433,9 @@ Inductor current, contact resistance, heat beyond LED and diode junctions, two u
 | ram-8k | 8K×8 generic SRAM | volatile |
 | HM62256 | 32K×8 SRAM | volatile |
 | AS6C1024 | 128K×8 SRAM | volatile |
+| 74LS189 | 16×4 TTL RAM, separate data inputs, inverted tri-state outputs | volatile |
 
-- **SRAM** is filled with random noise at each Run and is never saved.
+- **SRAM** is cleared at each Run and is never saved. The 74LS189 is a 74LS part (5 V, hidden in a CD4000-only tray); the rest are family-less.
 - **ROMs** are programmed only through the in-app "external programmer" (Load image…: `.bin` or Intel HEX) or the inspector. The circuit can never write a ROM.
 - **Storage.** ROM bytes are saved inside the project file and deduplicated by SHA-256. Desktops sharing an image store it once.
 - **Memory inspector.** A floating window per chip with a virtualized hex/ASCII grid, Go to, Fill, Save, and import/export of `.bin`/HEX.

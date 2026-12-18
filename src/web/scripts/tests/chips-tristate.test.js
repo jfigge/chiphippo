@@ -223,7 +223,12 @@ test("a memory's output enables are READ off its own logic, and they are real", 
   for (const def of CHIP_DEFS.filter(isMemory)) {
     const m = def.logic.memory;
     const enables = outputEnables(def);
-    assert.deepEqual(enables, [m.ceN, m.oeN], `${def.id} CE and OE`);
+    // A part with no OE pin (the 74LS189) has its chip select alone.
+    assert.deepEqual(
+      enables,
+      [m.ceN, m.oeN].filter((n) => n != null),
+      `${def.id} CE and OE`,
+    );
     const vector = (high) => {
       const ins = new Map();
       for (const p of drivable(def)) ins.set(p.n, L);

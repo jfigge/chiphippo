@@ -28,9 +28,18 @@ paths:
 
 **Volatility decides everything** (`isVolatileMemory`).
 
-- A **volatile SRAM** (`ram-8k`/`HM62256`/`AS6C1024`, flagged `volatile`) is never
+- A **volatile SRAM** (`ram-8k`/`HM62256`/`AS6C1024`/`74LS189`, flagged `volatile`) is never
   file-backed — run-volatile only — and forgets on a power loss mid-run too (2026-10-22:
   UNPOWERED or REVERSED, SimController `#forgetUnpowered` reseeds its image once).
+- **The 74LS189** (2026-12-18, `chips-mem.js`) is the one memory that is not the shared-bus
+  shape, and the one with a FAMILY. Still `memUnit` data, through three optional fields:
+  `din` (data-INPUT pins of its own — a write reads them, and `data` is then output-only),
+  `invert` (a read drives the COMPLEMENT; the image holds the word as written, which is
+  what the inspector shows) and a missing `oeN` (outputs gated on CS alone — so
+  `outputEnablePins` lists one pin, and `cpu-memory-map.js` never maps it). Width 4.
+  `family: "74LS"` is on the def itself (index.js stamps none on that module): LS stage
+  under Spice Lite, hidden in a CD4000-only tray, and the tray folds the `74LS/Memory`
+  key Combined mode gives it into the ONE Memory group. Mapped to Digital's `74189.dig`.
 - A **non-volatile ROM/EPROM/EEPROM** is backed by a real `.bin` **sidecar** in
   `userData/memory/<guid>.bin`. The document stores only `params.storage =
   { guid, source?, edited? }` (a `crypto.randomUUID()` minted on placement) plus a

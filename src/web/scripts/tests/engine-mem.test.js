@@ -27,8 +27,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { H, Z } from "../sim/levels.js";
+import { H, L, Z } from "../sim/levels.js";
 import { settle, tick as engineTick } from "../sim/engine.js";
+import { ENGINES } from "../sim/engines.js";
 import { buildNetlist } from "../sim/netlist.js";
 import { partPinHoles } from "../model/occupancy.js";
 import { holesOfNode, nodeOf } from "../model/breadboard.js";
@@ -278,6 +279,178 @@ test("two memories share a data bus — the deselected one floats, no conflict",
     ),
     "no bus conflict — the idle memory tri-states",
   );
+});
+
+// ── The 74LS189: separate data inputs, complemented outputs, no OE ────────────
+
+// Fairchild's function table, the three rows of it: CS L · WE L writes (outputs
+// high impedance), CS L · WE H reads the COMPLEMENT of the stored word, CS H
+// inhibits (high impedance).
+const LS189 = {
+  addr: [1, 15, 14, 13], // A0…A3
+  din: [4, 6, 10, 12], // D1…D4
+  out: [5, 7, 9, 11], // Ō1…Ō4
+  cs: 2,
+  we: 3,
+  vcc: 16,
+  gnd: 8,
+};
+
+/** A 74LS189 at address `addr` with `data` on its inputs and CS/WE tied. */
+function ls189Doc({ addr, data, cs, we, volts = 5 }) {
+  const h = holesOf("74LS189", "e10");
+  const tie = (pin, high, k) => (high ? tieHigh(h, pin, k) : tieLow(h, pin, k));
+  return {
+    h,
+    doc: {
+      boards,
+      components: [psu("psu1", 80, volts), chip("c1", "74LS189", "e10")],
+      wires: [
+        ...power("psu1", h, LS189.vcc, LS189.gnd),
+        ...driveBits(h, LS189.addr, addr, 10),
+        ...driveBits(h, LS189.din, data, 20),
+        tie(LS189.cs, cs, 30),
+        tie(LS189.we, we, 31),
+      ],
+    },
+  };
+}
+
+test("a 74LS189 writes the word on its data INPUTS and reads it back complemented", () => {
+  const image = new Uint8Array(16);
+  const images = new Map([["c1", image]]);
+
+  // Write 0b1010 at address 9: CS and WE low. The outputs are high impedance.
+  const w = ls189Doc({ addr: 9, data: 0b1010, cs: false, we: false });
+  const writing = new MemHarness(w.doc, images);
+  writing.tick();
+  assert.deepEqual(
+    writing.last.memWrites,
+    [{ compId: "c1", addr: 9, value: 0b1010 }],
+    "the write reports the data inputs' word",
+  );
+  assert.equal(image[9], 0b1010, "stored as written, not complemented");
+  for (const p of LS189.out) {
+    assert.equal(
+      writing.pin(w.h, p),
+      Z,
+      `output pin ${p} floats while writing`,
+    );
+  }
+
+  // Read it: CS low, WE high. Whatever is on the data inputs now is ignored.
+  const r = ls189Doc({ addr: 9, data: 0b0110, cs: false, we: true });
+  const reading = new MemHarness(r.doc, images);
+  reading.tick();
+  assert.deepEqual(reading.last.memWrites, [], "a read writes nothing");
+  assert.equal(
+    reading.busWord(r.h, LS189.out),
+    0b0101,
+    "the outputs are the complement of the stored word",
+  );
+  assert.equal(image[9], 0b1010, "and the word is still there");
+
+  // Another address was never written: zero, so it reads all HIGH.
+  const other = ls189Doc({ addr: 3, data: 0, cs: false, we: true });
+  const elsewhere = new MemHarness(other.doc, images);
+  elsewhere.tick();
+  assert.equal(elsewhere.busWord(other.h, LS189.out), 0b1111);
+});
+
+test("a 74LS189 with CS high is inhibited: no write, and its outputs float", () => {
+  const image = new Uint8Array(16);
+  // CS high with WE LOW too — the row a write must not slip through.
+  const d = ls189Doc({ addr: 9, data: 0b1111, cs: true, we: false });
+  const bench = new MemHarness(d.doc, new Map([["c1", image]]));
+  bench.tick();
+  assert.deepEqual(bench.last.memWrites, [], "deselected: nothing written");
+  assert.deepEqual([...image], Array(16).fill(0));
+  for (const p of LS189.out) {
+    assert.equal(bench.pin(d.h, p), Z, `output pin ${p} floats`);
+  }
+});
+
+test("two 74LS189s share an output bus on their chip selects, without a fight", () => {
+  const h1 = holesOf("74LS189", "e10");
+  const h2 = holesOf("74LS189", "e30");
+  const img1 = new Uint8Array(16);
+  img1[2] = 0b0011;
+  const img2 = new Uint8Array(16);
+  img2[2] = 0b1100;
+  const doc = {
+    boards,
+    components: [
+      psu("psu1", 80),
+      chip("c1", "74LS189", "e10"),
+      chip("c2", "74LS189", "e30"),
+    ],
+    wires: [
+      ...power("psu1", h1, LS189.vcc, LS189.gnd),
+      wire(strip(h2, LS189.vcc, 0), HI(3)),
+      wire(strip(h2, LS189.gnd, 0), LO(3)),
+      ...LS189.out.map((p) => wire(strip(h1, p, 0), strip(h2, p, 0))),
+      ...driveBits(h1, LS189.addr, 2, 10),
+      ...driveBits(h2, LS189.addr, 2, 20),
+      tieLow(h1, LS189.cs, 30), // c1 selected…
+      tieHigh(h1, LS189.we, 31),
+      tieHigh(h2, LS189.cs, 32), // …c2 inhibited
+      tieHigh(h2, LS189.we, 33),
+    ],
+  };
+  const bench = new MemHarness(
+    doc,
+    new Map([
+      ["c1", img1],
+      ["c2", img2],
+    ]),
+  );
+  bench.tick();
+  assert.equal(bench.busWord(h1, LS189.out), 0b1100, "c1's word, complemented");
+  assert.ok(
+    !bench.last.warnings.some(
+      (w) => w.type === "conflict" || w.type === "short",
+    ),
+    "no conflict — the inhibited one is high impedance",
+  );
+});
+
+test("a 74LS189 is a 74LS part: 9 V on its supply damages it", () => {
+  const d = ls189Doc({ addr: 0, data: 0, cs: false, we: true, volts: 9 });
+  const bench = new MemHarness(d.doc, new Map([["c1", new Uint8Array(16)]]));
+  bench.tick();
+  assert.equal(bench.last.chipStatus.get("c1").status, "damaged");
+});
+
+test("a 74LS189 writes, reads complemented and inhibits under Spice Lite too", () => {
+  const image = new Uint8Array(16);
+  const images = new Map([["c1", image]]);
+  const spiceTick = ({ doc, h }) => {
+    const netlist = buildNetlist(doc);
+    const r = ENGINES.spice.tick({
+      document: doc,
+      netlist,
+      warmStart: new Map(),
+      state: new Map(),
+      prevPinLevels: new Map(),
+      signalLevels: new Map(),
+      images,
+      now: 0,
+      spice: { config: { enabled: true }, analog: null },
+    });
+    for (const w of r.memWrites) image[w.addr] = w.value;
+    const outs = LS189.out.map((p) =>
+      r.netLevels.get(netlist.netOfPoint.get(`bb1.${h.get(p)}`)),
+    );
+    return { r, outs };
+  };
+  const wrote = spiceTick(ls189Doc({ addr: 9, data: 0b1010, cs: false, we: false })); // prettier-ignore
+  assert.deepEqual(wrote.r.memWrites, [{ compId: "c1", addr: 9, value: 10 }]);
+  assert.deepEqual(wrote.outs, [Z, Z, Z, Z], "high impedance while writing");
+  const read = spiceTick(ls189Doc({ addr: 9, data: 0, cs: false, we: true }));
+  assert.deepEqual(read.outs, [H, L, H, L], "0b1010 stored reads 0b0101");
+  assert.equal(read.r.chipStatus.get("c1").status, "ok");
+  const off = spiceTick(ls189Doc({ addr: 9, data: 0, cs: true, we: true }));
+  assert.deepEqual(off.outs, [Z, Z, Z, Z], "inhibited");
 });
 
 // ── Engine purity ─────────────────────────────────────────────────────────────

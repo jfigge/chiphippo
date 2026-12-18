@@ -77,7 +77,9 @@ function normalizeStorage(raw) {
     sequential & MSI wave, then the CD4000 CMOS family and its RC-timed
     parts). The logic modules are stamped with their `family`; memory, the 65xx
     peripherals, the CPUs and the 555 are family-less (catalog/families.js says
-    why — the 555 is shelved under COMPONENTS, palette-panel.js says why). `kind` is stamped uniformly, and a
+    why — the 555 is shelved under COMPONENTS, palette-panel.js says why), bar
+    the one memory that IS a 74LS part and says so on its own def, the
+    74LS189 (chips-mem.js). `kind` is stamped uniformly, and a
     `normalizeParams` that preserves the `damaged` flag (Feature 90's
     magic-smoke bookkeeping) and, for a non-volatile memory chip, its backing-
     file `storage` (the guid, plus the file its image was loaded from) and its

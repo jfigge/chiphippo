@@ -241,7 +241,8 @@ Every logic chip in the catalog belongs to ONE family, named in its bracket:
   CD4000 output can drive only ONE 74LS input — buffer more through a
   \`CD4050B\`.
 * Memory, interface chips and processors belong to no family and go with
-  either.
+  either — except a memory the list tags with a family (the \`74LS189\`),
+  which is a part of that family like any other.
 
 # Rules the compiler enforces
 

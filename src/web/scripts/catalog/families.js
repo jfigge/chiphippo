@@ -24,9 +24,10 @@
 // whether an output is too weak to burn an LED wired straight onto it.
 //
 // Only LOGIC chips carry a family (`def.family`, stamped per module in
-// catalog/index.js). The CPUs, the 65xx peripherals and every memory are
+// catalog/index.js). The CPUs, the 65xx peripherals and the memories are
 // family-LESS on purpose: none of them is a 74LS part, and tagging them would
-// hide a Z80 in CD4000 mode. A family-less part reads a floating input HIGH,
+// hide a Z80 in CD4000 mode. (The one memory that is a 74LS part, the
+// 74LS189, states the family on its own def.) A family-less part reads a floating input HIGH,
 // as it always has (a Z80 test depends on a floating bus reading $FF), and is
 // powered by the 5 V envelope it always was.
 //

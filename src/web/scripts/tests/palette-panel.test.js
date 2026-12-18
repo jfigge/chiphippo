@@ -1122,6 +1122,37 @@ test("Combined mode inserts a 74LS and a CD4000 folder under CHIPS", () => {
   assert.ok(refsUnder(host, "CD4000/Timer").includes("CD4047B"));
 });
 
+test("Memory is ONE group in every mode; its 74LS part comes and goes with the family", () => {
+  resetDom();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const panel = new PalettePanel(host, {});
+  // Catalog order: the generic parts, then the real ones from the smallest.
+  const all = [
+    "rom-8k",
+    "ram-8k",
+    "74LS189",
+    "28C16",
+    "HM62256",
+    "AT28C256",
+    "AS6C1024",
+    "AM27C1024",
+  ];
+  assert.deepEqual(refsUnder(host, "Memory"), all, "74LS mode");
+  // With two families up the 74LS189 groups under a key of its own; it still
+  // belongs to the one Memory group, beside the family-less memories.
+  panel.setFamilyMode("combined");
+  assert.deepEqual(refsUnder(host, "Memory"), all, "Combined mode");
+  assert.equal(host.querySelector('[data-section="74LS/Memory"]'), null);
+  // It is a 74LS part, so a CD4000-only tray leaves it out — and only it.
+  panel.setFamilyMode("CD4000");
+  assert.deepEqual(
+    refsUnder(host, "Memory"),
+    all.filter((ref) => ref !== "74LS189"),
+    "CD4000 mode",
+  );
+});
+
 test("a CD4000 tray lists its groups in the 74LS tray's order", () => {
   resetDom();
   const host = document.createElement("div");

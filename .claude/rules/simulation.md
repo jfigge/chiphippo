@@ -757,7 +757,8 @@ paths:
 `chips-74ls.js`) and CD4000 CMOS (`chips-cd4000.js`). `catalog/index.js` stamps
 `family` per MODULE (`ofFamily`); memory, the 65xx peripherals and the CPUs are
 deliberately FAMILY-LESS (they are not 74LS, and tagging them would hide a Z80 in
-CD4000 mode). The family lives in the catalog ONLY — never in a document — so no
+CD4000 mode) — bar the 74LS189, the one memory that is a 74LS part, which states
+`family: "74LS"` on its own def (projects.md → "Memory chips"). The family lives in the catalog ONLY — never in a document — so no
 migration exists or is needed. **Everything that branches on a family asks
 `catalog/families.js`** (`familyOf`, `supplyRange`, `supplyText`, `floatsUnknown`,
 `lsFanoutOf`, `limitsLedCurrent`, `familiesShown`), never `def.family` by hand, and keys off
